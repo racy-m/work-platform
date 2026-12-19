@@ -59,23 +59,30 @@
 
 ## 五、多 WorkBuddy 迭代（改代码）
 
-本软件代码托管在 GitHub 私有仓库。**不同电脑、不同账号的 WorkBuddy 都能迭代**。
+本软件代码托管在 GitHub **公开仓库**：**任何人都能打开链接查看、克隆代码；不同电脑、不同账号的 WorkBuddy 都能参与迭代**。
 
-仓库地址：`https://github.com/racy-m/work-platform`（私有仓库，默认分支 `main`）
+仓库地址：https://github.com/racy-m/work-platform （公开仓库，默认分支 `main`）
 
 **在新电脑上拿到代码（首次）**：
 - 让该电脑的 WorkBuddy 克隆：`git clone https://github.com/racy-m/work-platform.git`
 - 或直接在 WorkBuddy 里说"克隆 https://github.com/racy-m/work-platform.git 这个仓库"
-- 私有仓库首次克隆需 GitHub 登录凭证（浏览器登录或 Personal Access Token）
+- 公开仓库**克隆不需要登录凭证**，直接克隆即可。
 
-**日常迭代流程**：
+**⚠️ 只有代码在仓库里，数据不在**：花名册、派工、作业数据、登录 token 都只存在本机（`.gitignore` 已排除），仓库里没有也不需要。别人克隆后用自己的石化账号登录、自己调数据。
+
+### 别人怎么参与编辑迭代（两条路，按需选）
+
+- **路线 A：直接推送（推荐团队内部）**——把对方的 GitHub 用户名发给仓库管理员，管理员在仓库 Settings → Collaborators 添加为协作者后，对方即可按下面"日常迭代流程"直接 `git push` 到 `main`。
+- **路线 B：Fork +  Pull Request（外部人员，无需管理员加人）**——对方在仓库页面点右上角 `Fork` 得到自己的副本，克隆副本改完提交后点 `Compare & pull request` 发起合并请求；管理员在 Pull requests 里审核合并即可。代码照样可追溯、可回滚。
+
+**日常迭代流程（有推送权限的人）**：
 1. 改代码前先拉取最新：`git pull origin main`
 2. 改完提交：`git add -A` 然后 `git commit -m "改动说明"`
 3. 推送：`git push origin main`（也可双击 `推送到GitHub.bat`）
 4. 其他电脑的 WorkBuddy 拉取最新代码即可拿到改动。
 5. 谁改了什么都有 Git 记录，可追溯、可回滚。
 
-> 推送需要 GitHub Personal Access Token（有 repo 权限），在 GitHub 网页 Settings → Developer settings → Personal access tokens 生成。第一次推送时用户名填 GitHub 账号，密码填该 Token。
+> 推送需要 GitHub Personal Access Token（有 repo 权限），在 GitHub 网页 Settings → Developer settings → Personal access tokens 生成。第一次推送时"用户名"填 GitHub 账号、"密码"填该 Token。克隆/查看公开仓库不需要 Token。
 
 ---
 
