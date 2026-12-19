@@ -1,0 +1,6 @@
+# 必需：Python 3.8+ 标准库即可运行看板（openpyxl 用于生成 Excel）
+openpyxl>=3.1
+
+# 国密 SM2 登录加密：优先用 gmssl；若不装，auth.py 会自动用纯 Python 实现兜底
+# （hashlib 的 SM3 来自系统 OpenSSL，无需额外安装）
+gmssl>=0.2

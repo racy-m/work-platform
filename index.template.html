@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>建设公司作业调阅与部署平台 · __DATELABEL__</title>
+<style>
+  :root{
+    --bg:#f3f5f7; --surface:#ffffff; --surface-2:#f8fafb;
+    --border:#e3e8ec; --border-strong:#cfd7de;
+    --text:#1f2937; --muted:#6b7280; --faint:#9ca3af;
+    --primary:#0d6b78; --primary-dark:#09525c; --primary-soft:#e7f3f4;
+    --accent:#c0392b; --accent-soft:#fdecea;
+    --success:#2e7d5b; --success-soft:#e8f5ee;
+    --warning:#a9740b; --warning-soft:#fdf3dc;
+    --info:#2b6cb0; --info-soft:#eaf2fb;
+    --radius:10px; --shadow:0 1px 3px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.04);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit}
+  header.topbar{background:var(--surface);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:14px;padding:0 22px;height:62px;position:sticky;top:0;z-index:30;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:var(--primary);
+    display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+  .brand h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap}
+  .brand .sub{font-size:11px;color:var(--muted);white-space:nowrap}
+  .topbar .spacer{flex:1}
+  .src-badge{display:flex;align-items:center;gap:8px;border:1px solid #bfe3cf;border-radius:999px;
+    padding:5px 12px;font-size:12px;color:var(--success);background:var(--success-soft);max-width:420px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex:none}
+  .btn{border:1px solid var(--border-strong);background:var(--surface);border-radius:7px;
+    padding:7px 13px;cursor:pointer;color:var(--text);font-size:13px;white-space:nowrap}
+  .btn:hover{background:var(--surface-2);border-color:var(--primary)}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.primary:hover{background:var(--primary-dark)}
+  .btn.sm{padding:4px 9px;font-size:12px;border-radius:6px}
+  .btn.danger{color:var(--accent);border-color:#f0c4bd;background:var(--accent-soft)}
+  .wrap{max-width:1560px;margin:0 auto;padding:18px 22px 60px}
+  .notice{background:var(--warning-soft);border:1px solid #f0dcb0;color:#7a5606;border-radius:8px;
+    padding:10px 14px;font-size:12px;margin-bottom:16px;line-height:1.6}
+  .notice b{color:#5c4004}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:15px 17px;box-shadow:var(--shadow)}
+  .kpi .label{font-size:12px;color:var(--muted)}
+  .kpi .value{font-size:26px;font-weight:700;margin-top:3px;line-height:1.2}
+  .kpi .foot{font-size:11px;color:var(--faint);margin-top:4px}
+  .kpi.good .value{color:var(--success)}
+  .kpi.warn .value{color:var(--warning)}
+  .kpi.red .value{color:var(--accent)}
+  .kpi.clickable{cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+  .kpi.clickable:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  .kpi.clickable:active{transform:translateY(0)}
+  .kpi .jump{font-size:10px;color:var(--primary);margin-left:6px;font-weight:500}
+  .rev-actions{display:flex;gap:5px;align-items:center;white-space:nowrap}
+  .rev-flag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid transparent;white-space:nowrap}
+  .rev-flag.ok{background:var(--success-soft);color:var(--success);border-color:#bfe3cf;font-weight:600}
+  .rev-flag.no{background:#f1f3f5;color:#495057;border-color:#d8dee4;font-weight:600}
+  .rev-flag.pending{background:var(--accent-soft);color:var(--accent);border-color:#e8a9a0;font-weight:600}
+  .rev-btn{padding:3px 8px;font-size:11px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}
+  .rev-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
+  .rev-btn:disabled{opacity:.45;cursor:not-allowed}
+  .rev-btn.yes{color:var(--success);border-color:#a9d6be;background:var(--success-soft)}
+  .rev-btn.no{color:var(--accent);border-color:#f0c4bd;background:var(--accent-soft)}
+  .rev-btn.undo{color:var(--warning);border-color:#f0dcb0;background:var(--warning-soft)}
+  .rev-col{white-space:nowrap}
+  .rev-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border:1px dashed var(--border-strong);border-radius:8px;background:var(--surface-2);font-size:12px;color:var(--muted)}
+  .rev-bar b{color:var(--text)}
+  .rev-bar .spacer{flex:1}
+  .rev-excluded{margin-top:12px;border:1px dashed var(--border-strong);border-radius:8px;padding:10px 12px;background:var(--surface-2);font-size:12px}
+  .rev-excluded h4{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600}
+  .rev-excluded ul{margin:0;padding:0;list-style:none}
+  .rev-excluded li{display:flex;gap:8px;align-items:center;margin-bottom:5px;padding:4px 0;border-bottom:1px dashed var(--border)}
+  .rev-excluded li:last-child{border-bottom:none;margin-bottom:0}
+  @keyframes pulseRow{0%{background:#ffe08a}100%{background:#fdecea}}
+  tbody tr.red.flash td{animation:pulseRow 1.8s ease-out}
+  .grid{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 16px;border-bottom:1px solid var(--border)}
+  .panel-hd h2{font-size:14px;margin:0;font-weight:650}
+  .panel-hd .hint{font-size:11px;color:var(--muted)}
+  aside.depts{padding:10px;position:sticky;top:78px}
+  .dept-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;
+    cursor:pointer;font-size:13px;border:1px solid transparent}
+  .dept-item:hover{background:var(--surface-2)}
+  .dept-item.active{background:var(--primary-soft);border-color:#bcdde0;color:var(--primary-dark);font-weight:600}
+  .dept-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dept-item .cnt{font-size:11px;color:var(--muted);background:var(--surface);
+    border:1px solid var(--border);border-radius:999px;padding:0 7px;min-width:22px;text-align:center}
+  .dept-item.active .cnt{background:#fff;border-color:#bcdde0;color:var(--primary-dark)}
+  .dept-item.zero .cnt{color:var(--faint)}
+  .side-note{margin:10px 6px 2px;padding:10px;border-radius:8px;background:var(--info-soft);
+    color:#24507d;font-size:11px;line-height:1.55}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);padding:0 16px;flex-wrap:wrap}
+  .tab{padding:12px 14px;cursor:pointer;font-size:13px;color:var(--muted);
+    border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tab:hover{color:var(--primary)}
+  .tab.active{color:var(--primary-dark);font-weight:650;border-bottom-color:var(--primary)}
+  .tab .n{font-size:11px;color:var(--muted);margin-left:4px}
+  .tab-pane{display:none;padding:16px}
+  .tab-pane.active{display:block}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .toolbar .search{position:relative;flex:1;min-width:180px;max-width:300px}
+  .toolbar .search input{width:100%;border:1px solid var(--border-strong);border-radius:7px;
+    padding:7px 10px 7px 30px;background:var(--surface);outline:none}
+  .toolbar .search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .toolbar .search::before{content:"⌕";position:absolute;left:10px;top:4px;color:var(--faint);font-size:18px}
+  .toolbar select{border:1px solid var(--border-strong);border-radius:7px;padding:7px 9px;background:var(--surface);outline:none}
+  .toolbar .legend{margin-left:auto;font-size:11px;color:var(--muted)}
+  .table-scroll{overflow:auto;border:1px solid var(--border);border-radius:8px;max-height:640px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+  th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--border)}
+  thead th{background:var(--surface-2);color:var(--muted);font-weight:600;font-size:11.5px;
+    position:sticky;top:0;z-index:2}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#fafcfd}
+  tbody tr.red td{background:#fdecea;color:#a5281c;border-bottom-color:#f5cdc7}
+  tbody tr.red:hover td{background:#fbe0dd}
+  .tplcell{white-space:pre-line;min-width:110px;max-width:420px;line-height:1.45}
+  .tplcell.work{min-width:300px;max-width:460px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid transparent;line-height:18px;white-space:nowrap}
+  .tag.done{background:var(--success-soft);color:var(--success);border-color:#bfe3cf}
+  .tag.todo{background:var(--warning-soft);color:var(--warning);border-color:#f0dcb0}
+  /* 实施单位 / 待确认标签统一为同族胶囊：同尺寸、同圆角、同字重，仅以配色区分归属 */
+  .tag.red{background:#fff;color:var(--accent);border-color:#e8a9a0;font-weight:600}
+  .tag.wash{background:#eef6f8;color:#0d6b78;border-color:#c9e0e4;font-weight:600}
+  .tag.elec{background:#f3f0fb;color:#5b46a0;border-color:#d9d2ef;font-weight:600}
+  .tag.civil{background:#fdf3e9;color:#9a5b18;border-color:#efd9bd;font-weight:600}
+  .tag.muted{background:#f1f3f5;color:#6b7280;border-color:#d8dee4;font-weight:600}
+  .tag.leak{background:var(--success-soft);color:var(--success);border-color:#bfe3cf;font-weight:600}
+  .etag{white-space:nowrap;font-size:11px}
+  .etag.yes{background:var(--info-soft);color:var(--info);border-color:#c9ddf2;font-weight:600}
+  .etag.no{background:#f1f3f5;color:#495057;border-color:#d8dee4}
+  .etag.na{background:#f8f9fa;color:var(--faint);border-color:var(--border)}
+  th.elec-h,td.elec-cell{width:76px;min-width:76px;position:sticky;left:0;background:var(--surface)}
+  th.elec-h{z-index:3;background:var(--surface-2)}
+  tbody tr.red td.elec-cell{background:#fdecea}
+  .empty{padding:46px 16px;text-align:center;color:var(--faint);font-size:13px}
+  .red-note{background:var(--accent-soft);border:1px solid #f0c4bd;color:#8e2a1d;
+    border-radius:8px;padding:9px 13px;font-size:12px;margin-bottom:14px;line-height:1.6}
+  .mod-note{background:var(--info-soft);border:1px solid #c9ddf2;color:#24507d;
+    border-radius:8px;padding:9px 13px;font-size:12px;margin-bottom:14px;line-height:1.6}
+  .overlay{position:fixed;inset:0;background:rgba(16,24,40,.38);z-index:40;display:none}
+  .overlay.open{display:block}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);background:var(--surface);
+    z-index:50;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;
+    box-shadow:-8px 0 30px rgba(16,24,40,.12)}
+  .drawer.open{transform:none}
+  .drawer-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .drawer-hd h3{margin:0;font-size:16px}
+  .drawer-hd p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .drawer-body{padding:18px 20px;overflow:auto;flex:1}
+  .drawer-ft{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+  .field{margin-bottom:16px}
+  .field > label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:#374151}
+  .field .req{color:var(--accent)}
+  .field input[type=text],.field input[type=datetime-local],.field textarea{
+    width:100%;border:1px solid var(--border-strong);border-radius:7px;padding:8px 10px;outline:none;background:var(--surface)}
+  .field input:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .field textarea{resize:vertical;min-height:62px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .worker-row{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+  .worker-row input{width:100%;border:1px solid var(--border-strong);border-radius:6px;padding:7px 9px;outline:none}
+  .worker-row input:focus{border-color:var(--primary)}
+  .icon-btn{border:1px solid var(--border-strong);background:var(--surface);border-radius:6px;
+    width:30px;height:32px;cursor:pointer;color:var(--accent);font-size:16px;line-height:1;flex:none}
+  .section-title{font-size:12px;font-weight:700;color:var(--primary-dark);margin:4px 0 10px;
+    padding-left:9px;border-left:3px solid var(--primary)}
+  .tip{font-size:11px;color:var(--muted);margin-top:5px}
+  .print-only{display:none}
+  @media print{
+    body{background:#fff}
+    header.topbar,.kpis,aside.depts,.tabs,.toolbar,.drawer,.overlay,.notice,.no-print{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .grid{display:block}
+    .panel{border:none;box-shadow:none}
+    .tab-pane{display:none!important}
+    #pane-output{display:block!important;padding:0}
+    .print-only{display:block}
+    .table-scroll{max-height:none;border-color:#000}
+    th,td{border-color:#999}
+    tbody tr.red td{background:#fdecea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  /* ===== 人员快速派工（花名册 + 整段粘贴 + 作业多选一键派工） ===== */
+  .dispatch{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .dp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:13px 16px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,var(--primary-soft),#fff)}
+  .dp-hd h2{font-size:14px;margin:0;font-weight:650;color:var(--primary-dark)}
+  .dp-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .dp-stat{font-size:12px;color:var(--muted)}
+  .dp-stat b{color:var(--primary-dark);font-size:14px}
+  .dp-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .dp-col{padding:14px 16px}
+  .dp-col+.dp-col{border-left:1px solid var(--border)}
+  .dp-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+  .dp-paste textarea{width:100%;min-height:64px;border:1px solid var(--border-strong);border-radius:7px;
+    padding:8px 10px;outline:none;resize:vertical;background:var(--surface);font-size:12.5px;line-height:1.5}
+  .dp-paste textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .dp-paste-btns{display:flex;gap:6px;margin:7px 0 10px}
+  .dp-person-list,.dp-job-list{border:1px solid var(--border);border-radius:8px;overflow:auto;max-height:230px;background:var(--surface)}
+  .dp-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12.5px}
+  .dp-chip:last-child{border-bottom:none}
+  .dp-chip:hover{background:var(--surface-2)}
+  .dp-chip input{flex:none;accent-color:var(--primary)}
+  .dp-chip .nm{font-weight:600;color:var(--text)}
+  .dp-chip .tr{font-size:11px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:0 7px}
+  .dp-chip .del{margin-left:auto;color:var(--faint);font-size:15px;line-height:1;border:none;background:none;cursor:pointer;padding:0 3px}
+  .dp-chip .del:hover{color:var(--accent)}
+  .dp-job{padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12.5px}
+  .dp-job:last-child{border-bottom:none}
+  .dp-job:hover{background:var(--surface-2)}
+  .dp-job .top{display:flex;align-items:center;gap:8px}
+  .dp-job input{flex:none;accent-color:var(--primary)}
+  .dp-job .dep{font-size:11px;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:0 7px;white-space:nowrap}
+  .dp-job .cnt{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+  .dp-job .cnt b{color:var(--primary-dark)}
+  .dp-job .jn{color:var(--muted);font-size:11.5px;margin:2px 0 0 22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dp-single{display:flex;gap:6px;margin-top:9px}
+  .dp-single input{border:1px solid var(--border-strong);border-radius:6px;padding:6px 9px;outline:none;min-width:0}
+  .dp-single input:focus{border-color:var(--primary)}
+  .dp-single #dpNewName{flex:1}
+  .dp-single #dpNewTrade{width:88px}
+  .dp-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:12px 16px;border-top:1px solid var(--border);background:var(--surface-2)}
+  .dp-tip{font-size:12px;color:var(--muted);max-width:62%}
+  .dp-tip b{color:var(--primary-dark)}
+  .dp-share-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .dp-empty{padding:22px 12px;text-align:center;color:var(--faint);font-size:12px}
+  @media (max-width:900px){.dp-body{grid-template-columns:1fr}.dp-col+.dp-col{border-left:none;border-top:1px solid var(--border)}}
+  /* ===== 登录状态栏 + 登录弹窗 ===== */
+  .login-bar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .login-idle,.login-ok{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .login-ok b{color:var(--primary-dark)}
+  .login-dot{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block}
+  .login-dot.on{background:var(--success)}
+  .login-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-48%) scale(.98);z-index:60;
+    width:min(420px,94vw);background:var(--surface);border-radius:var(--radius);box-shadow:0 20px 60px rgba(16,24,40,.28);
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;display:flex;flex-direction:column;overflow:hidden}
+  .login-modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .login-body{padding:18px 20px 6px}
+  .login-body .field{margin-bottom:14px}
+  .login-tip{font-size:11.5px;color:var(--muted);line-height:1.6;background:var(--info-soft);
+    border:1px solid #c9ddf2;border-radius:8px;padding:9px 11px;margin:4px 0 10px}
+  .login-tip b{color:#24507d}
+  .login-err{font-size:12px;color:var(--accent);min-height:18px}
+  #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#111827;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.22s;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    aside.depts{position:static}
+    .depts .list{display:flex;flex-wrap:wrap;gap:6px}
+    .dept-item{width:auto}
+    .grid2{grid-template-columns:1fr}
+  }
+
+  /* ===== 视觉升级 · 日期调取 / 占比饼图 / Excel 导出 ===== */
+  body{background:linear-gradient(180deg,#e8f2f4 0,#f2f6f8 340px,#f3f5f7 100%) fixed}
+  header.topbar{min-height:62px;height:auto;padding:9px 22px;gap:12px;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+    box-shadow:0 1px 0 var(--border),0 6px 18px rgba(15,50,60,.05)}
+  .brand .mark{background:linear-gradient(135deg,#0e6f7d,#19a7b5);box-shadow:0 4px 10px rgba(14,111,125,.28)}
+  .brand h1{letter-spacing:.3px}
+  .date-ctl{display:flex;align-items:center;gap:8px;background:#f1f8f9;border:1px solid #cfe4e7;
+    border-radius:10px;padding:5px 8px 5px 12px}
+  .date-ctl label{font-size:12px;color:var(--primary-dark);font-weight:700;white-space:nowrap}
+  .date-ctl input[type=date]{border:1px solid var(--border-strong);border-radius:7px;padding:5px 8px;
+    background:#fff;color:var(--text);outline:none;font-size:13px}
+  .date-ctl input[type=date]:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .date-msg{font-size:12px;color:var(--muted);max-width:300px;line-height:1.35}
+  .date-msg.err{color:var(--accent);font-weight:600}
+  .date-msg.ok{color:var(--success);font-weight:600}
+  .btn{transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+  .btn:active{transform:translateY(1px)}
+  .btn.accent{background:linear-gradient(135deg,#0e6f7d,#1695a3);border-color:#0e6f7d;color:#fff;
+    font-weight:600;box-shadow:0 3px 8px rgba(14,111,125,.22)}
+  .btn.accent:hover{background:linear-gradient(135deg,#0b5f6b,#127f8b);border-color:#0b5f6b;color:#fff}
+  .btn:disabled{opacity:.55;cursor:wait;transform:none}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:16px}
+  .kpi{position:relative;overflow:hidden;border-radius:12px;padding:16px 18px 15px;
+    transition:transform .14s,box-shadow .14s,border-color .14s}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary);opacity:.85}
+  .kpi.good::before{background:var(--success)}
+  .kpi.red::before{background:var(--accent)}
+  .kpi.warn::before{background:var(--warning)}
+  .kpi .label{font-size:12.5px;color:#556772;font-weight:500}
+  .kpi .value{font-size:29px;letter-spacing:-.5px}
+  .kpi.clickable:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(15,50,60,.13)}
+  .chart-card{display:flex;align-items:center;gap:22px;padding:16px 22px;margin-bottom:18px;border-radius:12px}
+  .pie-wrap{width:128px;height:128px;flex:none}
+  .pie-wrap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(14,111,125,.14))}
+  .chart-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .chart-title-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .chart-title-row h2{margin:0;font-size:14px;font-weight:700;color:var(--text)}
+  .chart-title-row .hint{font-size:11px;color:var(--muted)}
+  .chart-legend{display:flex;flex-wrap:wrap;gap:6px 24px}
+  .lg-item{display:flex;align-items:center;gap:7px;font-size:12px;color:#43555f;line-height:1.45}
+  .lg-dot{width:10px;height:10px;border-radius:3px;flex:none}
+  .lg-item b{color:var(--text);font-size:13px}
+  .chart-table{width:100%;max-width:680px;border-collapse:collapse;font-size:12px;margin:0}
+  .chart-table th,.chart-table td{padding:5px 10px;border-bottom:1px dashed var(--border);white-space:nowrap;background:transparent}
+  .chart-table th{font-size:11px;color:var(--muted);font-weight:600;position:static}
+  .chart-table td.num,.chart-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .chart-table tr.total td{font-weight:700;border-bottom:none;color:var(--primary-dark)}
+  .chart-note{font-size:11px;color:var(--faint);line-height:1.55}
+  .notice,.red-note{background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);
+    color:#46555f;box-shadow:var(--shadow);border-radius:10px;padding:11px 15px;margin-bottom:12px}
+  .notice b{color:var(--primary-dark)}
+  .red-note{border-left-color:var(--accent);color:#5d4b47}
+  .red-note b{color:var(--accent)}
+  .notice code,.red-note code{background:#eef4f6;border-radius:4px;padding:0 4px;font-size:11.5px}
+  .tabs{padding:8px 14px 0;background:linear-gradient(180deg,#fbfdfd,#f4f9fa);gap:4px}
+  .tab{padding:10px 16px 11px;border-radius:9px 9px 0 0;transition:background .15s,color .15s}
+  .tab:hover{background:#e9f4f5}
+  .tab.active{background:#fff;color:var(--primary-dark);font-weight:700;border-bottom-color:var(--primary)}
+  .tab-pane{padding:18px 18px 22px}
+  .mod-note{background:#f4f9fa;border:1px solid #d3e5e8;border-left:3px solid var(--primary);border-radius:8px;color:#3d5560}
+  .toolbar select,.toolbar input[type=date]{border-radius:8px;padding:7px 10px}
+  .table-scroll{border-radius:10px;box-shadow:0 1px 2px rgba(15,50,60,.04);background:#fff}
+  thead th{background:#f2f8f9;color:#4f6671;letter-spacing:.2px;padding:10px 11px}
+  tbody tr:hover td{background:#f4fafb}
+  tbody tr.red:hover td{background:#fbe0dd}
+  .tplcell{line-height:1.5}
+  .rev-bar{background:#f7fafb;border-color:#cfe0e4}
+  .side-note{background:#eef6f8;color:#33576a}
+  .busy-mask{position:fixed;inset:0;background:rgba(14,38,46,.38);backdrop-filter:blur(2px);
+    z-index:70;display:none;align-items:center;justify-content:center}
+  .busy-mask.show{display:flex}
+  .busy-card{background:#fff;border-radius:14px;padding:20px 26px;box-shadow:0 20px 50px rgba(0,0,0,.22);
+    display:flex;align-items:center;gap:14px;font-size:13.5px;color:#24363e;max-width:440px;line-height:1.5}
+  .spinner{width:26px;height:26px;border-radius:50%;border:3px solid #d6e8ea;border-top-color:var(--primary);
+    animation:spin .8s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (max-width:1280px){
+    .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:760px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .date-ctl{flex-wrap:wrap}
+    .chart-card{flex-direction:column;align-items:flex-start;gap:10px}
+    .chart-legend{flex-direction:column}
+    .chart-table{max-width:none}
+  }
+  @media print{
+    .kpis,.chart-card,.date-ctl,.busy-mask,.notice,.red-note,.rev-bar,.rev-excluded,.mod-note{display:none!important}
+  }
+  /* 精简模式：隐藏纯提示性文字模块，保留功能按钮 / 表格 / KPI / 页签 / 饼图图例与统计 */
+  .notice,.red-note,.mod-note,.chart-note,.side-note,.date-msg,
+  .panel-hd .hint,.chart-title-row .hint,.toolbar .legend{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">建</div>
+    <div>
+      <h1>建设公司作业调阅与部署平台</h1>
+      <div class="sub">数据来源：安全风险智能化管控平台 · 综合查询 · 真实导出</div>
+    </div>
+  </div>
+  <div class="date-ctl no-print">
+    <label for="datePick" title="按日历自动更新为当天；选择日期即调取石化公司作业平台当天全部作业">作业日期</label>
+    <input type="date" id="datePick" value="__DATE__">
+    <button class="btn primary" id="btnFetchDate" title="从平台综合查询调取所选日期的全部作业（电子票 + 非电子票）并重新汇总">调取当日作业</button>
+    <span class="date-msg" id="dateMsg"></span>
+  </div>
+  <div class="spacer"></div>
+  <div class="login-bar no-print" id="loginBar">
+    <span class="login-idle" id="loginIdle"><span class="login-dot"></span>未登录</span>
+    <span class="login-ok" id="loginOk" style="display:none"><span class="login-dot on"></span><b id="loginAccount"></b></span>
+    <button class="btn sm primary" id="btnLogin">登录平台</button>
+    <button class="btn sm" id="btnLogout" style="display:none">退出</button>
+  </div>
+  <div class="src-badge"><span class="dot"></span><span id="dateBadge">__DATELABEL__作业 · 综合查询全量</span></div>
+  <button class="btn" id="btnExportAll">导出当前模块 CSV</button>
+  <button class="btn danger" id="btnReset">清空填报</button>
+</header>
+
+<div class="wrap">
+  <div class="notice" id="noticeBox">
+    <b>数据来源与口径（看板模式，暂未出成果文件）：</b><span id="fetchTime"></span> 由 <code>http://10.112.207.19/#/jobticket/basepage</code> 综合查询全量：
+    电子票 <b id="qElecCount">0</b> 条 + 非电子票 <b id="qPaperCount">0</b> 条 = <b id="qAllCount">0</b> 条。
+    另对照平台「导出」按钮真实文件（<span id="inputFile"></span>）：电子票导出 <b id="expElecCount">0</b> 条 + 非电子票导出 <b id="expPaperCount">0</b> 条 = <b id="expCount">0</b> 条；
+    导出接口未含 <span id="missNote"></span>（<code>ticketStatus</code> 非 20 的记录只在综合查询中出现），看板保留这些记录并标注「仅查询」。
+    其中「施工单位名称」严格为 <b id="companyRule"></b> 的共 <b id="conCount">0</b> 条（电子票 <b id="conElec">0</b> + 非电子票 <b id="conPaper">0</b>），
+    <b>涵盖兰州石化下属所有运行部</b>（<span id="allDeptRule"></span>）。安装公司只负责四个运行部（<span id="deptRule"></span>）的安装专业作业。
+    表格第一列为「是否电子票」看板标注列（模板 14 列不变）；输出严格按你给的模板「<span id="tplRule"></span>」。填报信息为本地补充，保存在浏览器。
+  </div>
+  <div class="red-note" id="redNote">
+    <b>专业判定说明（2026-12-19 最新口径）：</b>平台数据没有「专业」字段，按作业名称 / 作业主要内容 / 作业类型关键词判定。<b>① 计入安装公司作业</b>：涉及<code>装剂、卸剂、人孔打开</code>等由安装公司实施；类似<code>管线改造</code>（如 395 罐前蒸汽线改造）的全部计入；<code>流量计、调节阀的拆装、送检</code>全部计入；含<code>消漏</code>的全部计入；<code>焊接</code>、<code>管道</code>、静设备本体及安装、<code>脚手架</code>、动设备上的<code>管线/短节/盲板拆装</code>均判安装专业。<b>② 归入「炼油区其他分公司作业」（不计入安装公司作业）</b>：<code>储罐清洗</code>→ 清洗工程公司；<code>接地、静电仪</code>等电气仪表主专业 / 动设备布线 → 电仪安装公司；<code>纯土建</code>→ 土木工程公司。<b>③ 剩余不确定的作业</b>：不再标「疑似非安装」，<b>只涂红</b>，行后提供<b>「改判计入安装公司作业」</b>并支持撤回。
+    <b>统计口径：</b>「建设公司作业」不区分专业，<b>全部列出、不涂红</b>；「安装公司作业」= 四个运行部内作业单位「建设公司」且计入安装的作业；「炼油区其他分公司作业」= 四部门内由清洗工程公司 / 电仪安装公司 / 土木工程公司实施的作业 + 少量待确认涂红作业。规则集中在 <code>build.py</code>；<b>每次确认 / 改判都会写入「人工确认记忆库」并自动总结同类作业规则</b>，同样的作业或同类作业下次自动判定，不再重复人工确认。
+  </div>
+  <div class="kpis">
+    <div class="kpi good clickable" id="kpiInstall" data-goto="install"><div class="label">安装公司作业<span class="jump">查看 ›</span></div><div class="value" id="kInstall">0</div></div>
+    <div class="kpi clickable" id="kpiOther" data-goto="other"><div class="label">炼油区其他分公司作业<span class="jump">查看 ›</span></div><div class="value" id="kOther">0</div></div>
+    <div class="kpi clickable" id="kpiCon" data-goto="construction"><div class="label">建设公司作业（全部运行部）<span class="jump">查看 ›</span></div><div class="value" id="kTotal">0</div></div>
+    <div class="kpi clickable" id="kpiElec" data-goto="elec"><div class="label">电子票 / 非电子票（建设公司）<span class="jump">查看 ›</span></div><div class="value" id="kElec">0 / 0</div></div>
+    <div class="kpi warn clickable" id="kpiTodo" data-goto="filled"><div class="label">已部署 / 待部署<span class="jump">查看 ›</span></div><div class="value" id="kDone">0</div></div>
+  </div>
+
+  <div class="panel chart-card" id="chartCard">
+    <div class="pie-wrap" id="pieWrap"></div>
+    <div class="chart-right">
+      <div class="chart-title-row"><h2>安装公司作业占建设公司作业比例</h2><span class="hint">随人工确认 / 剔除实时变化</span></div>
+      <div class="chart-legend">
+        <div class="lg-item"><span class="lg-dot" style="background:#0e6f7d"></span><span>安装公司作业 <b id="pieInst">0</b> 条 · <b id="pieInstPct">0.0%</b></span></div>
+        <div class="lg-item"><span class="lg-dot" style="background:#d7e6e9"></span><span>其他建设公司作业 <b id="pieOther">0</b> 条 · <b id="pieOtherPct">0.0%</b></span></div>
+      </div>
+      <table class="chart-table">
+        <thead><tr><th>统计项</th><th class="num">条数</th><th class="num">占比</th></tr></thead>
+        <tbody>
+          <tr><td>安装公司作业</td><td class="num" id="tblInst">0</td><td class="num" id="tblInstPct">0.0%</td></tr>
+          <tr><td>其他建设公司作业</td><td class="num" id="tblOther">0</td><td class="num" id="tblOtherPct">0.0%</td></tr>
+          <tr class="total"><td>建设公司作业合计</td><td class="num" id="tblTotal">0</td><td class="num" id="tblTotalPct">100%</td></tr>
+        </tbody>
+      </table>
+      <div class="chart-note">口径：安装公司作业 = 四个运行部（炼油一部 / 炼油二部 / 炼油三部 / 油品调合中心）内、作业单位「建设公司」且判定计入安装的作业（装剂/卸剂/人孔打开、管线改造、流量计/调节阀拆装送检、消漏、焊接管道静设备脚手架等）；储罐清洗→清洗工程公司、接地/静电仪等电仪主专业→电仪安装公司、纯土建→土木工程公司，均不计入；人工改判计入的计入，同类作业由确认记忆自动复用。建设公司作业 = 兰州石化下属所有运行部内作业单位为「建设公司」的作业。</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <aside class="panel depts">
+      <div class="panel-hd"><h2>运行部 / 单位</h2><span class="hint" id="deptHint"></span></div>
+      <div class="list" id="deptList"></div>
+      <div class="side-note">按导出数据的「单位名称」分组罗列，四个指定运行部固定显示（含 0 条）。<br>点选任一运行部，右侧各模块只显示该单位作业。</div>
+    </aside>
+
+    <section class="panel">
+      <div class="tabs">
+        <div class="tab active" data-tab="install">安装公司作业 <span class="n" id="tabInstallN"></span></div>
+        <div class="tab" data-tab="other">炼油区其他分公司作业 <span class="n" id="tabOtherN"></span></div>
+        <div class="tab" data-tab="construction">建设公司作业 <span class="n" id="tabConN"></span></div>
+        <div class="tab" data-tab="filled">部署填报 <span class="n" id="tabFilledN"></span></div>
+        <div class="tab" data-tab="output">产出表格</div>
+      </div>
+
+      <div class="toolbar no-print" style="margin:0;padding:12px 16px 0">
+        <span class="legend" style="margin-left:0;color:var(--text);font-size:12px">是否电子票：</span>
+        <select id="filterElec">
+          <option value="all">全部（电子票 + 非电子票）</option>
+          <option value="yes">仅电子票</option>
+          <option value="no">仅非电子票</option>
+        </select>
+        <span class="legend" id="elecHint"></span>
+      </div>
+
+      <div class="tab-pane" id="pane-construction">
+        <div class="mod-note"><b>模块一 · 建设公司作业</b>：兰州石化下属<b>所有运行部</b>内，作业单位为「建设公司」的作业，<b>不区分是否安装专业，全部罗列、不涂红</b>（含电子票/非电子票，每行首列标注「是否电子票」）。表格列严格按模板 <span id="tplCols1"></span> 输出。</div>
+        <div class="toolbar">
+          <div class="search"><input id="searchInput" placeholder="搜索作业名称 / 装置 / 地点 / 区域"></div>
+          <select id="filterStatus">
+            <option value="all">全部状态</option>
+            <option value="todo">待部署</option>
+            <option value="done">已部署</option>
+          </select>
+          <span class="legend">点任意一行填作业人员 / 时间 / 监护</span>
+        </div>
+        <div class="table-scroll">
+          <table id="conTable"><thead><tr id="conHead"></tr></thead><tbody id="conBody"></tbody></table>
+        </div>
+      </div>
+
+      <div class="tab-pane active" id="pane-install">
+        <div class="mod-note"><b>模块 · 安装公司作业</b>：四个运行部（<span id="deptRule2"></span>）内、作业单位为「建设公司」且<b>计入安装</b>的作业（含电子票 / 非电子票，逐行标注）。<b>计入：</b><code>装剂 / 卸剂 / 人孔打开</code>、<code>管线改造</code>（含蒸汽线改造）、<code>流量计 / 调节阀拆装、送检</code>、含<code>消漏</code>、焊接、管道、静设备及安装、脚手架、动设备上的管线/短节/盲板拆装。<b>不计入（见「炼油区其他分公司作业」页签）：</b><code>储罐清洗</code>→ 清洗工程公司；<code>接地 / 静电仪</code>等电气仪表主专业或动设备布线 → 电仪安装公司；<code>纯土建</code>→ 土木工程公司。<br><b>改判与记忆：</b>在「炼油区其他分公司作业」中点<b>「改判计入安装公司作业」</b>即移入本表且不标红，可用行内<b>「撤回」</b>或工具栏<b>「撤回上一步」</b>恢复；每次操作自动写入<b>人工确认记忆库</b>并总结同类作业规则，后续同类作业自动判定，不再重复人工确认（当前已学习 <b id="memRules">0</b> 条规则 / <b id="memCases">0</b> 条案例）。<br><b id="memOwnerSplit" style="color:var(--primary-dark)">记忆库归属：正在读取…</b><br><b>同步 Excel：</b>点上方<b>「导出人工确认 JSON」</b>下载 <code>人工确认_YYYYMMDD.json</code>，放到工作目录（或用 <code>--review</code> 指定）后运行 <code>build.py</code>，Excel「安装公司作业」sheet 同步；未提供 JSON 时按自动判定出表。</div>
+        <div class="toolbar no-print">
+          <button class="btn" id="btnExportInstall">按模板导出 CSV</button>
+          <button class="btn accent" id="btnXlsxInstall2" title="按用户模板生成 Excel：安装公司作业（四运行部 ∩ 建设公司 ∩ 计入安装）">导出 Excel · 安装公司作业</button>
+          <button class="btn" id="btnExportReview" title="下载 人工确认_YYYYMMDD.json，供 build.py 自动读取或 --review 指定，用于生成 Excel">导出人工确认 JSON</button>
+          <span class="legend">共 <b id="installCount">0</b> 条作业单</span>
+        </div>
+        <div class="rev-bar no-print" id="revBar">
+          <span>人工改判：<b id="revConfirmed">0</b> 条已改判计入安装公司作业（已移入本表）· <b id="revPending">0</b> 条待确认涂红（列在炼油区其他分公司作业）· 已学习同类作业规则 <b id="revMemRules">0</b> 条</span>
+          <span class="spacer"></span>
+          <button type="button" class="rev-btn undo" id="btnUndoReview" disabled>撤回上一步</button>
+        </div>
+        <div class="table-scroll">
+          <table id="installTable"><thead><tr id="installHead"></tr></thead><tbody id="installBody"></tbody></table>
+        </div>
+        <div class="rev-excluded no-print" id="revExcludedBox" style="display:none">
+          <h4>已确认不计入安装公司作业（保留在「炼油区其他分公司作业」，可逐条撤回恢复）</h4>
+          <ul id="revExcludedList"></ul>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="pane-other">
+        <div class="mod-note"><b>模块 · 炼油区其他分公司作业（不计入安装公司作业）</b>：四个运行部内、作业单位为「建设公司」但不由安装公司实施的作业，仍完整列在「建设公司作业」中。<br><b>清洗工程公司：</b>储罐清洗（清罐、清洗罐、清理罐底、进罐清渣、清渣转运等）。<br><b>电仪安装公司：</b>接地、静电仪等电气仪表主专业（照明电路、电缆、配电、仪表等，即使夹带支架焊接配套）或为动设备布线（在线监测布线等），安装公司不介入。<br><b>土木工程公司：</b>纯土建作业（地面切割破碎、管沟开挖、基础浇筑、围挡搭设等）。<br><b>待确认（只涂红）：</b>剩下无明确归属的作业不再标「疑似非安装」，仅整行涂红；行后点<b>「改判计入安装公司作业」</b>即移入安装公司作业，可用行内<b>「撤回」</b>或工具栏<b>「撤回上一步」</b>恢复。每次改判自动写入人工确认记忆库并总结同类作业规则，同类作业后续自动判定。</div>
+        <div class="toolbar no-print">
+          <button class="btn accent" id="btnXlsxOther" title="按用户模板生成 Excel：炼油区其他分公司作业（清洗/电仪/土木 + 待确认涂红）">导出 Excel · 炼油区其他分公司作业</button>
+          <button class="btn" id="btnExportOther">按模板导出 CSV</button>
+        </div>
+        <div class="toolbar no-print">
+          <span class="legend" style="margin-left:0">共 <b id="otherCount">0</b> 条：清洗工程公司 <b id="otherWashN">0</b> 条 · 电仪安装公司 <b id="otherElecN">0</b> 条 · 土木工程公司 <b id="otherCivilN">0</b> 条 · 待确认涂红 <b id="otherSuspectN">0</b> 条 · 已改判计入安装公司作业 <b id="otherConfirmedN">0</b> 条</span>
+        </div>
+        <div class="table-scroll">
+          <table id="otherTable"><thead><tr id="otherHead"></tr></thead><tbody id="otherBody"></tbody></table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="pane-filled">
+        <div class="dispatch" id="dispatchPanel">
+          <div class="dp-hd">
+            <div>
+              <h2>人员快速派工</h2>
+              <div class="dp-sub">花名册一次录入、每天勾选；也可整段粘贴当天名单 → 勾选作业 → 一键派工。作业人数按名单自动统计，-export 时写入 Excel，绝不编造。</div>
+            </div>
+            <div class="dp-stat">花名册 <b id="dpRosterN">0</b> 人 · 已派工 <b id="dpAssignedN">0</b> 项</div>
+          </div>
+          <div class="dp-body">
+            <div class="dp-col">
+              <div class="section-title">① 选择作业人员</div>
+              <div class="dp-tools">
+                <button type="button" class="btn sm" id="dpSelAllPerson">全选</button>
+                <button type="button" class="btn sm" id="dpSelNonePerson">清空选择</button>
+                <span style="font-size:11px;color:var(--muted);align-self:center">已选 <b id="dpSelPersonN" style="color:var(--primary-dark)">0</b> 人</span>
+              </div>
+              <div class="dp-paste">
+                <textarea id="dpPaste" placeholder="整段粘贴当天名单：每行一个，或用逗号 / 顿号 / 空格分隔。例：张三 李四、王五"></textarea>
+                <div class="dp-paste-btns">
+                  <button type="button" class="btn sm primary" id="dpAddPaste">解析并加入花名册</button>
+                  <button type="button" class="btn sm" id="dpImportPaste">仅本次派工</button>
+                </div>
+              </div>
+              <div class="dp-person-list" id="dpPersonList"></div>
+              <div class="dp-single">
+                <input type="text" id="dpNewName" placeholder="姓名">
+                <input type="text" id="dpNewTrade" placeholder="工种(可选)">
+                <button type="button" class="btn sm" id="dpAddOne">+ 添加</button>
+                <button type="button" class="btn sm danger" id="dpClearRoster">清空花名册</button>
+              </div>
+            </div>
+            <div class="dp-col">
+              <div class="section-title">② 选择要派工的作业</div>
+              <div class="dp-tools">
+                <button type="button" class="btn sm" id="dpSelInstall">全选安装公司作业</button>
+                <button type="button" class="btn sm" id="dpSelNoneJob">清空选择</button>
+                <span style="font-size:11px;color:var(--muted);align-self:center">已选 <b id="dpSelJobN" style="color:var(--primary-dark)">0</b> 项</span>
+              </div>
+              <div class="dp-job-list" id="dpJobList"></div>
+            </div>
+          </div>
+          <div class="dp-ft">
+            <div class="dp-tip">派工只写「作业人员 / 作业人数」；负责人、监护、时间可在下方汇总表点「编辑」补充。名单保存在本机，跨天复用；多人共用可同步到团队共享文件。</div>
+            <div class="dp-share-actions">
+              <button type="button" class="btn sm" id="dpShareUp" title="把本机花名册与各日派工上传到团队共享文件">同步到团队</button>
+              <button type="button" class="btn sm" id="dpShareDown" title="从团队共享文件载入花名册">从团队载入</button>
+              <button type="button" class="btn primary" id="dpDispatch">一键派工到选中作业</button>
+            </div>
+          </div>
+        </div>
+        <div class="mod-note">已部署作业的人员、时间与监护汇总。可在「产出表格」按你的模板导出。</div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>运行部</th><th>作业名称</th><th>作业负责人</th><th>作业人数</th>
+              <th>实际作业起止</th><th>监护人</th><th>操作</th>
+            </tr></thead>
+            <tbody id="filledBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="pane-output">
+        <div class="mod-note no-print"><b>产出表格</b>：严格按你给的模板列输出；模板中「作业人员 / 值班领导 / 完成情况」等平台无对应字段的列，用本页部署填报结果补入（未填则留空）。</div>
+        <div class="toolbar no-print">
+          <button class="btn accent" id="btnXlsxCon" title="按用户模板生成 Excel：建设公司作业点汇总（日间），含日间作业主表 + 三个字典 + 安装公司作业">导出 Excel · 建设公司作业</button>
+          <button class="btn accent" id="btnXlsxInstall" title="按用户模板生成 Excel：安装公司作业点汇总（日间），仅四运行部 ∩ 建设公司，疑似标红备注">导出 Excel · 安装公司作业</button>
+          <button class="btn" id="btnExportCsv">导出 CSV</button>
+          <button class="btn" id="btnPrint">打印 / 另存 PDF</button>
+          <span class="legend">共 <b id="outCount">0</b> 条记录</span>
+        </div>
+        <div class="print-only tpl-head" style="text-align:center;border:2px solid #000;padding:12px;font-size:17px;letter-spacing:2px">建设公司施工作业点汇总表（日间）· __DATELABEL__</div>
+        <div class="table-scroll">
+          <table id="outTable"><thead><tr id="outHead"></tr></thead><tbody id="outBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-hd">
+    <div><h3>作业部署填报</h3><p id="drawerSub"></p></div>
+    <button class="btn sm" id="btnCloseDrawer">关闭</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-ft">
+    <button class="btn" id="btnCancel">取消</button>
+    <button class="btn primary" id="btnSave">保存部署</button>
+  </div>
+</aside>
+
+<div class="overlay" id="loginOverlay"></div>
+<aside class="login-modal" id="loginModal">
+  <div class="drawer-hd">
+    <div><h3>登录石化作业管控平台</h3><p>用您本人的平台账号密码登录，调取数据时即代表您的账号</p></div>
+    <button class="btn sm" id="btnLoginClose">关闭</button>
+  </div>
+  <div class="login-body">
+    <div class="field"><label>账号</label><input type="text" id="loginUser" placeholder="平台账号" autocomplete="username"></div>
+    <div class="field"><label>密码</label><input type="password" id="loginPwd" placeholder="平台密码" autocomplete="current-password"></div>
+    <div class="login-tip">密码经国密 SM2 加密后提交，仅用于换取登录令牌，<b>不会保存在本机</b>。登录后方可从平台调取当日作业。</div>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+  <div class="drawer-ft">
+    <button class="btn" id="btnLoginCancel">取消</button>
+    <button class="btn primary" id="btnLoginSubmit">登录</button>
+  </div>
+</aside>
+
+<div class="busy-mask" id="busyMask"><div class="busy-card"><div class="spinner"></div><div id="busyText">正在处理…</div></div></div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== 真实数据：由 build.py 从平台导出文件注入 ===== */
+  var META = __META__;
+  var CONSTRUCTION = __CONSTRUCTION__;  // 建设公司作业：兰州石化下属所有运行部
+  var INSTALL = __INSTALL__;            // 4 运行部 ∩ 建设公司 ∩ 计入安装公司作业
+  var RED = __RED__;                    // 4 运行部 ∩ 建设公司 ∩ 待确认·不确定（只涂红）
+  var OTHER = __OTHER__;                // 4 运行部 ∩ 建设公司 ∩ 其他专业单位实施（清洗/电仪/土木，不计入安装公司作业）
+
+  var installIds={}, redIds={}, otherIds={};
+  INSTALL.forEach(function(r){installIds[r._id]=1;});
+  RED.forEach(function(r){redIds[r._id]=1;});
+  OTHER.forEach(function(r){otherIds[r._id]=1;});
+
+  function lsKey(){return "jsgs_deploy_v4_" + META.date;}
+  function revKey(){return "jsgs_review_v1_" + META.date;}   // 人工确认结果：id -> "confirm" | "exclude"（不存在=待确认）
+  var API_BASE = ((location.protocol==="http:"||location.protocol==="https:") && location.port==="8765") ? "" : "http://127.0.0.1:8765";
+  var review={};        // 仅对 _inRed 的作业生效
+  var reviewHistory=[]; // 撤回栈：{id, prev}，prev 为操作前状态（""=待确认）
+  var state = { records:[], selectedDept:"全部", tab:"install", search:"", status:"all", elec:"all", editingId:null };
+
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function $(s){return document.querySelector(s);}
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2200);}
+  function nowStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+  function dateLabel(d){var p=String(d||"").split("-");return p.length===3?(String(+p[1])+"月"+String(+p[2])+"日"):d;}
+  function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function memOwnerText(m){
+    var s=(m&&m.owner_stats)||{},u=s.by_unit||{},parts=[];
+    Object.keys(u).sort(function(a,b){return (u[b]||0)-(u[a]||0);}).forEach(function(k){parts.push(k+" "+u[k]+" 条");});
+    return "记忆库归属：我们的作业（安装公司）"+(s.our||0)+" 条 · 别人的作业 "+(s.other||0)+" 条"+(parts.length?"（"+parts.join("、")+"）":"")+" · 累计记录操作 "+((m&&m.operations)||0)+" 次";
+  }
+  function tag(){return META.date.replace(/-/g,"").slice(4);}
+  function tplCols(){return META.template_cols||[];}
+
+  /* 平台导出字段 -> 用户模板列的映射（与 build.py 的 tpl_values 一致） */
+  function tplValue(t,c,overrides){
+    var o=overrides||{},g=function(k){return String(t[k]==null?"":t[k]).trim();};
+    switch(c){
+      case "序号": return o.idx==null?"":o.idx;
+      case "工作内容": {var n=g("作业名称"),x=g("作业主要内容");return (!x||x===n)?n:(n+"\n"+x);}
+      case "作业地点（装置）": return g("装置名称")||g("作业地点");
+      case "运行部及区域": {var d=g("单位名称"),a=g("车间");return (a&&d.indexOf(a)<0)?(d+a):d;}
+      case "作业日期": return META.date.replace(/-/g,".");
+      case "作业时间": {var m=g("作业时间").match(/\d{1,2}:\d{2}/g);return (m&&m.length>=2)?(m[0]+"-"+m[1]):g("作业时间");}
+      case "作业人数": {
+        // 只按实际填报的作业人员名单统计；未派工留空，绝不取平台 jobPersonNum（避免"乱编"）
+        var n=o.personCount;
+        if(n===undefined||n===null){var ws=(t.fill&&t.fill.workers||[]).filter(function(w){return w.name;});n=ws.length?String(ws.length):"";}
+        return n;
+      }
+      case "作业人员": return o.workers||"";
+      case "区长": return g("属地单位区长")||g("作业单位区长")||g("负责人");
+      case "值班领导": return o.leader||"";
+      case "分公司/项目部": return o.company||"建设公司";
+      case "作业类别及危险作业分级": return g("涉及到的风险作业").split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean).join("\n");
+      case "完成情况": return o.finish||"";
+      case "备注": return o.remark||(g("施工类型")||g("状态"));
+    }
+    return "";
+  }
+  function tplOverrides(t){
+    var f=t.fill||{};
+    var valid=(f.workers||[]).filter(function(w){return w.name;});
+    var names=valid.map(function(w){return w.name+(w.trade?"("+w.trade+")":"");});
+    var guard=f.guardian?(f.guardian+"（监护）、"):"";
+    return {
+      personCount:valid.length?String(valid.length):"",
+      workers:names.length?(guard+names.join("、")):"",
+      leader:f.guardian||"",
+      finish:"",
+      remark:f.remark||"",
+      time:(f.start&&f.end)?(String(f.start).slice(11,16)+"-"+String(f.end).slice(11,16)):""
+    };
+  }
+
+  function initRecords(){
+    state.records = CONSTRUCTION.map(function(r){
+      var o={};Object.keys(r).forEach(function(k){o[k]=r[k];});
+      o.fill=null;o._inInstall=!!installIds[o._id];o._inRed=!!redIds[o._id];o._inOther=!!otherIds[o._id];
+      return o;
+    });
+    try{
+      var raw=localStorage.getItem(lsKey());
+      if(raw){var saved=JSON.parse(raw);saved.forEach(function(s){
+        var t=state.records.find(function(x){return x._id===s._id;});
+        if(t) t.fill=s.fill;
+      });}
+    }catch(e){}
+    try{
+      // 默认取 build.py 带入的人工确认（meta.review_decisions）；本机 localStorage 有记录时整体覆盖
+      var baked=META.review_decisions||{};
+      Object.keys(baked).forEach(function(id){
+        if(baked[id]==="confirm"||baked[id]==="exclude") review[id]=baked[id];
+      });
+      var rawR=localStorage.getItem(revKey());
+      if(rawR){
+        var savedR=JSON.parse(rawR)||{};
+        review={};
+        Object.keys(savedR).forEach(function(id){
+          if(savedR[id]==="confirm"||savedR[id]==="exclude") review[id]=savedR[id];
+        });
+      }
+    }catch(e){review={};}
+  }
+  function persistReview(){
+    try{localStorage.setItem(revKey(),JSON.stringify(review));}
+    catch(e){toast("本地保存失败");}
+  }
+  function persist(){
+    try{localStorage.setItem(lsKey(),JSON.stringify(state.records.map(function(t){return {_id:t._id,fill:t.fill};})));}
+    catch(e){toast("本地保存失败");}
+  }
+  function deptMatch(t){return state.selectedDept==="全部"||(t["单位名称"]||"未分组")===state.selectedDept;}
+  function elecMatch(t){
+    if(state.elec==="yes") return t._isElectronic===true;
+    if(state.elec==="no") return t._isElectronic===false;
+    return true;
+  }
+  function visibleAll(){return state.records.filter(function(t){return deptMatch(t)&&elecMatch(t);});}
+  function elecTag(t){
+    if(t._isElectronic===true) return '<span class="tag etag yes">电子票</span>';
+    if(t._isElectronic===false) return '<span class="tag etag no">非电子票</span>';
+    return '<span class="tag etag na">未标注</span>';
+  }
+  function reviewOf(t){return review[t._id]||"";}
+  function isInstall(t){
+    var rv=reviewOf(t);
+    if(t._inOther||t._inRed) return rv==="confirm";
+    return !!t._inInstall;
+  }
+  function isOtherBranch(t){
+    if(t._inOther||t._inRed) return reviewOf(t)!=="confirm";
+    return false;
+  }
+  function moduleRows(mod){
+    var base=visibleAll();
+    // 安装公司作业 = 四部门内建设公司作业中计入安装的部分（安装专业 + 人工确认/改判计入的）
+    if(mod==="install") return base.filter(isInstall);
+    // 炼油区其他分公司作业 = 其他专业单位实施（清洗/电仪/土木）+ 待确认·不确定（未改判计入安装的）
+    if(mod==="other") return base.filter(isOtherBranch);
+    if(mod==="construction"){
+      if(state.status==="done") return base.filter(function(t){return t.fill;});
+      if(state.status==="todo") return base.filter(function(t){return !t.fill;});
+      if(state.search){
+        var q=state.search.toLowerCase();
+        return base.filter(function(t){
+          return [t["作业名称"],t["装置名称"],t["作业地点"],t["车间"],t["单位名称"],t["作业主要内容"]].join(" ").toLowerCase().indexOf(q)>=0;
+        });
+      }
+      return base;
+    }
+    return base;
+  }
+
+  function renderKpis(){
+    var all=state.records,done=all.filter(function(t){return t.fill;}).length;
+    var vis=visibleAll();
+    var eCon=all.filter(function(t){return t._isElectronic===true;}).length;
+    var pCon=all.filter(function(t){return t._isElectronic===false;}).length;
+    var visE=vis.filter(function(t){return t._isElectronic===true;}).length;
+    var visP=vis.filter(function(t){return t._isElectronic===false;}).length;
+    var pendingList=all.filter(function(t){return t._inRed&&!reviewOf(t);});
+    var confirmList=all.filter(function(t){return (t._inRed||t._inOther)&&reviewOf(t)==="confirm";});
+    var excludeList=all.filter(function(t){return (t._inRed||t._inOther)&&reviewOf(t)==="exclude";});
+    var installTotal=all.filter(isInstall).length;
+    var otherBranchTotal=all.filter(isOtherBranch).length;
+    $("#kTotal").textContent=all.length;
+    $("#kInstall").textContent=installTotal;
+    $("#kOther").textContent=otherBranchTotal;
+    $("#kDone").textContent=done;
+    $("#kElec").textContent=eCon+" / "+pCon;
+    $("#tabConN").textContent=vis.length;
+    $("#tabInstallN").textContent=moduleRows("install").length;
+    $("#tabOtherN").textContent=vis.filter(isOtherBranch).length;
+    $("#tabFilledN").textContent=done;
+    var oc=$("#otherCount");if(oc)oc.textContent=otherBranchTotal;
+    var own=$("#otherWashN");if(own)own.textContent=all.filter(function(t){return isOtherBranch(t)&&t._otherUnit==="清洗工程公司";}).length;
+    var oen=$("#otherElecN");if(oen)oen.textContent=all.filter(function(t){return isOtherBranch(t)&&t._otherUnit==="电仪安装公司";}).length;
+    var osn=$("#otherSuspectN");if(osn)osn.textContent=all.filter(function(t){return isOtherBranch(t)&&!!t._inRed;}).length;
+    var ocn=$("#otherConfirmedN");if(ocn)ocn.textContent=confirmList.length;
+    var ocv=$("#otherCivilN");if(ocv)ocv.textContent=all.filter(function(t){return isOtherBranch(t)&&t._otherUnit==="土木工程公司";}).length;
+    var mem=META.memory_rules||0, mcas=META.memory_cases||0;
+    $("#revConfirmed").textContent=confirmList.length;
+    $("#revPending").textContent=pendingList.length;
+    var rrev=$("#revMemRules");if(rrev)rrev.textContent=mem;
+    var mm=$("#memRules");if(mm)mm.textContent=mem;
+    var mc=$("#memCases");if(mc)mc.textContent=mcas;
+    $("#btnUndoReview").disabled=!reviewHistory.length;
+    $("#expCount").textContent=META.export_count||0;
+    $("#expElecCount").textContent=META.export_electronic_count||0;
+    $("#expPaperCount").textContent=META.export_paper_count||0;
+    $("#qElecCount").textContent=META.query_electronic_count||0;
+    $("#qPaperCount").textContent=META.query_paper_count||0;
+    $("#qAllCount").textContent=(META.query_electronic_count||0)+(META.query_paper_count||0);
+    $("#conCount").textContent=META.construction_count;
+    $("#conElec").textContent=META.construction_electronic_count||0;
+    $("#conPaper").textContent=META.construction_paper_count||0;
+    $("#missNote").textContent=(META.export_missing||[]).map(function(m){
+      return m.appointNum+" "+m.dept+"（ticketStatus "+m.ticketStatus+"，"+String(m.jobName||"").slice(0,26)+"…）";
+    }).join("；")||"无";
+    $("#companyRule").textContent=(META.companies||[]).join(" / ");
+    $("#deptRule").textContent=(META.depts||[]).join(" / ");
+    $("#deptRule2").textContent=(META.depts||[]).join(" / ");
+    $("#allDeptRule").textContent=(META.all_depts||[]).join(" / ");
+    $("#tplRule").textContent=(META.template_sheets||[]).join(" / ");
+    $("#tplCols1").textContent=tplCols().length+" 列（"+tplCols().join(" / ")+"）";
+    $("#inputFile").textContent=META.input_file||"";
+    $("#fetchTime").textContent=(META.query_fetched_at?("查询时间 "+META.query_fetched_at+"；"):"")+(META.generated_at||nowStr());
+    $("#elecHint").textContent="当前显示 "+vis.length+" 条（电子票 "+visE+" / 非电子票 "+visP+"）";
+    renderPie();
+  }
+  /* 饼图 + 百分比统计表：安装公司作业占建设公司作业比例（随人工确认/剔除实时变化） */
+  function renderPie(){
+    var total=state.records.length;
+    var inst=state.records.filter(isInstall).length;
+    if(inst>total)inst=total;
+    var other=total-inst;
+    var pct=total?inst/total*100:0;
+    var otherPct=total?100-pct:0;
+    var R=54,CX=70,CY=70,C=2*Math.PI*R;
+    var dash=pct/100*C;
+    var svg='<svg viewBox="0 0 140 140" role="img" aria-label="安装公司作业占建设公司作业 '+pct.toFixed(1)+'%">'+
+      '<circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="none" stroke="#d7e6e9" stroke-width="20"></circle>'+
+      (dash>0.01?'<circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="none" stroke="#0e6f7d" stroke-width="20" stroke-dasharray="'+dash.toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 '+CX+' '+CY+')"></circle>':'')+
+      '<text x="'+CX+'" y="'+(CY-1)+'" text-anchor="middle" font-size="23" font-weight="700" fill="#0b4d57">'+pct.toFixed(1)+'%</text>'+
+      '<text x="'+CX+'" y="'+(CY+17)+'" text-anchor="middle" font-size="10" fill="#6b7f88">安装公司占比</text>'+
+      '</svg>';
+    var el=$("#pieWrap");if(el)el.innerHTML=svg;
+    var set=function(id,v){var e=$("#"+id);if(e)e.textContent=v;};
+    set("pieInst",inst);set("pieInstPct",pct.toFixed(1)+"%");set("pieOther",other);set("pieOtherPct",otherPct.toFixed(1)+"%");
+    set("tblInst",inst);set("tblInstPct",pct.toFixed(1)+"%");set("tblOther",other);set("tblOtherPct",otherPct.toFixed(1)+"%");
+    set("tblTotal",total);set("tblTotalPct",total?"100%":"—");
+  }
+  function renderDepts(){
+    var vis=state.records.filter(elecMatch);
+    var counts={};vis.forEach(function(t){var d=t["单位名称"]||"未分组";counts[d]=(counts[d]||0)+1;});
+    var names=["全部"].concat(META.depts||[]);
+    Object.keys(counts).forEach(function(n){if(names.indexOf(n)<0)names.push(n);});
+    $("#deptHint").textContent=(META.depts||[]).length+" 个指定";
+    $("#deptList").innerHTML=names.map(function(n){
+      var c=n==="全部"?vis.length:(counts[n]||0);
+      return '<div class="dept-item '+(state.selectedDept===n?"active":"")+(c===0&&n!=="全部"?" zero":"")+'" data-dept="'+esc(n)+'">'+
+             '<span class="name">'+esc(n)+'</span><span class="cnt">'+c+'</span></div>';
+    }).join("");
+    $("#deptList").querySelectorAll(".dept-item").forEach(function(el){
+      el.onclick=function(){state.selectedDept=el.dataset.dept;renderDepts();renderAll();};
+    });
+  }
+  function renderTplTable(headSel, bodySel, rows, opt){
+    opt=opt||{};
+    var cols=tplCols(),head=$(headSel),body=$(bodySel);
+    var extra=opt.review?1:0;
+    head.innerHTML='<th class="elec-h">是否电子票</th>'+cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join("")+(opt.review?'<th>人工确认</th>':"");
+    if(!rows.length){body.innerHTML='<tr><td colspan="'+(cols.length+1+extra)+'" class="empty">'+(opt.empty||"暂无记录")+'</td></tr>';return;}
+    body.innerHTML=rows.map(function(t,i){
+      var ov=opt.overrides?tplOverrides(t):{};
+      ov.idx=i+1;
+      if(ov.time) ov.workTime=ov.time;
+      if(opt.company) ov.company=opt.company;
+      else if(opt.companyField) ov.company=t[opt.companyField]||"";
+      var rv=reviewOf(t);
+      var cells='<td class="elec-cell">'+elecTag(t)+'</td>'+cols.map(function(c){
+        var v=tplValue(t,c,ov);
+        if(c==="作业时间"&&ov.time) v=ov.time;
+        var cls="tplcell"+(c==="工作内容"?" work":"");
+        return '<td class="'+cls+'" title="'+esc(v)+'">'+esc(v)+'</td>';
+      }).join("");
+      if(opt.review){
+        if(t._inRed){
+          if(rv==="confirm"){
+            cells+='<td class="rev-col"><span class="rev-flag ok">已改判计入安装公司作业</span> <button type="button" class="rev-btn undo" data-rev="undo" data-id="'+esc(t._id)+'">撤回</button></td>';
+          }else if(rv==="exclude"){
+            cells+='<td class="rev-col"><span class="rev-flag no">已确认不计入安装公司作业</span> <button type="button" class="rev-btn undo" data-rev="undo" data-id="'+esc(t._id)+'">撤回</button></td>';
+          }else{
+            cells+='<td class="rev-col"><span class="rev-flag pending">待确认</span> <button type="button" class="rev-btn yes" data-rev="confirm" data-id="'+esc(t._id)+'">改判计入安装公司作业</button></td>';
+          }
+        }else if(t._inOther){
+          if(rv==="confirm"){
+            cells+='<td class="rev-col"><span class="rev-flag ok">人工改判：计入安装公司作业</span> <button type="button" class="rev-btn undo" data-rev="undo" data-id="'+esc(t._id)+'">撤回</button></td>';
+          }else if(rv==="exclude"){
+            cells+='<td class="rev-col"><span class="rev-flag no">已确认不计入安装公司作业</span> <button type="button" class="rev-btn undo" data-rev="undo" data-id="'+esc(t._id)+'">撤回</button></td>';
+          }else if(opt.allowOther){
+            cells+='<td class="rev-col"><button type="button" class="rev-btn yes" data-rev="confirm" data-id="'+esc(t._id)+'">改判计入安装公司作业</button></td>';
+          }else{
+            cells+='<td class="rev-col" style="color:var(--faint)">炼油区其他分公司作业</td>';
+          }
+        }else{
+          cells+='<td class="rev-col" style="color:var(--faint)">自动判定</td>';
+        }
+      }
+      var isPendingRed=!!t._inRed&&!rv;
+      var reasonPart=(opt.red==="none"?"":(t._reason||""));
+      var redNote=(opt.red!=="none"&&isPendingRed)?"【待确认·不确定，仅涂红】":"";
+      var manualNote=(t._inRed&&rv==="confirm")?"【人工改判：计入安装公司作业】":(t._inRed&&rv==="exclude"?"【人工确认：不计入安装公司作业】":((t._inOther&&rv==="confirm")?"【人工改判：计入安装公司作业】":""));
+      var rowTitle=redNote+manualNote+reasonPart+(t._isElectronic===true?" · 电子票":"")+(t._isElectronic===false?" · 非电子票":"")+(t._inExport===false?" · 仅查询（导出未含）":"");
+      var rowRed=(opt.red!=="none"&&isPendingRed);
+      return '<tr class="'+(rowRed?"red":"")+'" data-id="'+esc(t._id)+'" title="'+esc(rowTitle)+'">'+cells+'</tr>';
+    }).join("");
+    body.querySelectorAll("[data-rev]").forEach(function(b){
+      b.onclick=function(ev){ev.stopPropagation();handleReview(b.dataset.id,b.dataset.rev);};
+    });
+    body.querySelectorAll("tr[data-id]").forEach(function(tr){
+      tr.onclick=function(){openDrawer(tr.dataset.id);};
+    });
+  }
+  function renderFilled(){
+    var rows=state.records.filter(function(t){return t.fill&&deptMatch(t)&&elecMatch(t);});
+    var body=$("#filledBody");
+    if(!rows.length){body.innerHTML='<tr><td colspan="7" class="empty">暂无已部署记录</td></tr>';return;}
+    body.innerHTML=rows.map(function(t){var f=t.fill;
+      return '<tr><td>'+esc(t["单位名称"])+'</td><td class="tplcell work">'+esc(t["作业名称"])+'</td>'+
+        '<td>'+esc(f.owner||"—")+'</td><td>'+(f.workers||[]).filter(function(w){return w.name;}).length+' 人</td>'+
+        '<td>'+esc(f.start||"—")+' ~ '+esc(f.end||"—")+'</td><td>'+esc(f.guardian||"—")+'</td>'+
+        '<td><button class="btn sm" data-edit="'+t._id+'">编辑</button></td></tr>';
+    }).join("");
+    body.querySelectorAll("[data-edit]").forEach(function(b){b.onclick=function(){openDrawer(b.dataset.edit);};});
+  }
+  function renderAll(){
+    renderKpis();renderDepts();
+    renderTplTable("#conHead","#conBody",moduleRows("construction"),{red:"none"});
+    renderTplTable("#installHead","#installBody",moduleRows("install"),{company:"安装公司",overrides:false,review:true,empty:"当日四个运行部无建设公司作业单"});
+    renderFilled();renderExcluded();renderOther();renderDispatch();
+    renderTplTable("#outHead","#outBody",visibleAll(),{overrides:true,red:"none"});
+    $("#installCount").textContent=moduleRows("install").length;
+    $("#outCount").textContent=visibleAll().length;
+  }
+  function renderExcluded(){
+    var rows=state.records.filter(function(t){return t._inRed&&reviewOf(t)==="exclude";});
+    var box=$("#revExcludedBox"),list=$("#revExcludedList");
+    if(!box)return;
+    if(!rows.length){box.style.display="none";list.innerHTML="";return;}
+    box.style.display="block";
+    list.innerHTML=rows.map(function(t){
+      return '<li><span class="rev-flag no">已确认不计入安装公司作业</span><span><b>'+esc(t["单位名称"])+'</b> · '+esc(t["车间"])+' · '+esc(String(t["作业名称"]||"").slice(0,80))+'</span>'+
+        '<button type="button" class="rev-btn undo" data-unrev="'+esc(t._id)+'">撤回</button></li>';
+    }).join("");
+    list.querySelectorAll("[data-unrev]").forEach(function(b){
+      b.onclick=function(){handleReview(b.dataset.unrev,"undo");};
+    });
+  }
+
+  /* 炼油区其他分公司作业：与其他页签保持完全一致的模板列；仅「人工确认」列可手动改判/撤回。
+     实施单位写入「分公司/项目部」列、判定依据保留在行悬浮提示，不再单独占用表格列。 */
+  function renderOther(){
+    renderTplTable("#otherHead","#otherBody",moduleRows("other"),{
+      overrides:false, companyField:"_otherUnit", review:true, allowOther:true,
+      empty:"当日四个运行部无炼油区其他分公司作业"
+    });
+  }
+
+  /* ===== 人员快速派工：花名册（跨天复用）+ 整段粘贴 + 作业多选一键派工 ===== */
+  function rosterKey(){return "jsgs_roster_v1";}   // 花名册跨天复用，不按日期
+  var roster=[];       // [{name,trade,cert}]
+  var rosterSel={};    // name -> true（本次勾选）
+  var jobSel={};       // job _id -> true（本次勾选）
+  function loadRoster(){
+    try{
+      var raw=localStorage.getItem(rosterKey());
+      if(raw){var a=JSON.parse(raw);if(Array.isArray(a))roster=a.filter(function(w){return w&&w.name;});}
+    }catch(e){}
+    roster.forEach(function(w){if(rosterSel[w.name]===undefined)rosterSel[w.name]=true;});
+  }
+  function saveRoster(){
+    try{localStorage.setItem(rosterKey(),JSON.stringify(roster));}
+    catch(e){toast("花名册保存失败");}
+  }
+  function parseNames(text){
+    return String(text||"").split(/[\n\r]+|[,，、;；\t]+|\s+/)
+      .map(function(s){return s.replace(/^\s+|\s+$/g,"");})
+      .filter(function(s){return s.length>0 && s.length<=20;});
+  }
+  function addRosterNames(names){
+    var added=0;
+    names.forEach(function(nm){
+      var trade="";
+      var m=/^(.+?)[(（]([^)）]+)[)）]$/.exec(nm);  // 支持「张三(焊工)」写法
+      if(m){nm=m[1].trim();trade=m[2].trim();}
+      if(!nm)return;
+      var hit=roster.find(function(w){return w.name===nm;});
+      if(hit){if(trade&&!hit.trade)hit.trade=trade;rosterSel[nm]=true;return;}
+      roster.push({name:nm,trade:trade,cert:""});rosterSel[nm]=true;added++;
+    });
+    saveRoster();renderRoster();
+    return added;
+  }
+  function renderRoster(){
+    var box=$("#dpPersonList");if(!box)return;
+    $("#dpRosterN").textContent=roster.length;
+    $("#dpSelPersonN").textContent=Object.keys(rosterSel).filter(function(k){return rosterSel[k];}).length;
+    if(!roster.length){box.innerHTML='<div class="dp-empty">花名册为空 — 在上方整段粘贴名单，或逐个添加</div>';return;}
+    box.innerHTML=roster.map(function(w){
+      var on=!!rosterSel[w.name];
+      return '<label class="dp-chip"><input type="checkbox" data-person="'+esc(w.name)+'"'+(on?" checked":"")+'>'+
+        '<span class="nm">'+esc(w.name)+'</span>'+(w.trade?'<span class="tr">'+esc(w.trade)+'</span>':"")+
+        '<button type="button" class="del" data-del="'+esc(w.name)+'" title="移出花名册">×</button></label>';
+    }).join("");
+    box.querySelectorAll("[data-person]").forEach(function(cb){
+      cb.onchange=function(){rosterSel[cb.dataset.person]=cb.checked;renderRoster();};
+    });
+    box.querySelectorAll("[data-del]").forEach(function(b){
+      b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+        roster=roster.filter(function(w){return w.name!==b.dataset.del;});
+        delete rosterSel[b.dataset.del];saveRoster();renderRoster();};
+    });
+  }
+  function renderDispatchJobs(){
+    var box=$("#dpJobList");if(!box)return;
+    var rows=state.records.filter(deptMatch).filter(elecMatch);
+    $("#dpSelJobN").textContent=Object.keys(jobSel).filter(function(k){return jobSel[k];}).length;
+    if(!rows.length){box.innerHTML='<div class="dp-empty">当日无可派工作业</div>';return;}
+    box.innerHTML=rows.map(function(t){
+      var n=(t.fill&&t.fill.workers||[]).filter(function(w){return w.name;}).length;
+      return '<label class="dp-job"><div class="top"><input type="checkbox" data-job="'+esc(t._id)+'"'+(jobSel[t._id]?" checked":"")+'>'+
+        '<span class="dep">'+esc(t["单位名称"]||"")+'</span><span class="cnt">已派 <b>'+n+'</b> 人</span></div>'+
+        '<div class="jn" title="'+esc(t["作业名称"]||"")+'">'+esc(t["作业名称"]||"")+'</div></label>';
+    }).join("");
+    box.querySelectorAll("[data-job]").forEach(function(cb){
+      cb.onchange=function(){jobSel[cb.dataset.job]=cb.checked;
+        $("#dpSelJobN").textContent=Object.keys(jobSel).filter(function(k){return jobSel[k];}).length;};
+    });
+  }
+  function renderDispatch(){
+    if(!$("#dispatchPanel"))return;
+    renderRoster();renderDispatchJobs();
+  }
+  function doDispatch(){
+    var names=Object.keys(rosterSel).filter(function(k){return rosterSel[k];});
+    var ids=Object.keys(jobSel).filter(function(k){return jobSel[k];});
+    if(!names.length){toast("请先勾选作业人员");return;}
+    if(!ids.length){toast("请先勾选要派工的作业");return;}
+    var workers=names.map(function(nm){
+      var w=roster.find(function(x){return x.name===nm;})||{name:nm,trade:"",cert:""};
+      return {name:w.name,trade:w.trade||"",cert:w.cert||""};
+    });
+    var cnt=0;
+    ids.forEach(function(id){
+      var t=state.records.find(function(x){return x._id===id;});if(!t)return;
+      var f=t.fill||{};
+      t.fill={owner:f.owner||"",guardian:f.guardian||"",phone:f.phone||"",
+        start:f.start||"",end:f.end||"",workers:workers,remark:f.remark||"",
+        filledAt:new Date().toISOString()};
+      cnt++;
+    });
+    persist();renderAll();renderDispatch();
+    toast("已派工："+names.length+" 人 → "+cnt+" 项作业（人数自动统计）");
+  }
+  function bindDispatch(){
+    if(!$("#dispatchPanel"))return;
+    $("#dpAddOne").onclick=function(){
+      var nm=$("#dpNewName").value.trim(),tr=$("#dpNewTrade").value.trim();
+      if(!nm){toast("请填写姓名");return;}
+      addRosterNames([tr?nm+"("+tr+")":nm]);
+      $("#dpNewName").value="";$("#dpNewTrade").value="";
+    };
+    $("#dpAddPaste").onclick=function(){
+      var names=parseNames($("#dpPaste").value);
+      if(!names.length){toast("未识别到姓名");return;}
+      var added=addRosterNames(names);
+      $("#dpPaste").value="";
+      toast("已加入花名册 "+names.length+" 人（新增 "+added+"）");
+    };
+    $("#dpImportPaste").onclick=function(){
+      var names=parseNames($("#dpPaste").value);
+      if(!names.length){toast("未识别到姓名");return;}
+      // 仅本次派工：临时加入花名册但不强制全选，保留既有勾选
+      names.forEach(function(nm){
+        var m=/^(.+?)[(（]([^)）]+)[)）]$/.exec(nm);var pure=m?m[1].trim():nm;
+        if(!roster.find(function(w){return w.name===pure;}))roster.push({name:pure,trade:m?m[2].trim():"",cert:""});
+        rosterSel[pure]=true;
+      });
+      saveRoster();renderRoster();$("#dpPaste").value="";
+      toast("已加入 "+names.length+" 人，可勾选后派工");
+    };
+    $("#dpSelAllPerson").onclick=function(){roster.forEach(function(w){rosterSel[w.name]=true;});renderRoster();};
+    $("#dpSelNonePerson").onclick=function(){rosterSel={};renderRoster();};
+    $("#dpClearRoster").onclick=function(){
+      if(!confirm("确定清空花名册？此操作不可撤销。"))return;
+      roster=[];rosterSel={};saveRoster();renderRoster();toast("已清空花名册");
+    };
+    $("#dpSelInstall").onclick=function(){
+      jobSel={};state.records.filter(deptMatch).filter(elecMatch).filter(isInstall)
+        .forEach(function(t){jobSel[t._id]=true;});renderDispatchJobs();
+    };
+    $("#dpSelNoneJob").onclick=function(){jobSel={};renderDispatchJobs();};
+    $("#dpDispatch").onclick=doDispatch;
+    if($("#dpShareUp"))$("#dpShareUp").onclick=shareUpload;
+    if($("#dpShareDown"))$("#dpShareDown").onclick=shareDownload;
+  }
+
+  /* ===== 团队共享数据层：本机花名册/派工 <-> 共享文件（服务端 共享数据.json） ===== */
+  function collectLocalData(){
+    var fills={};
+    try{
+      Object.keys(localStorage).forEach(function(k){
+        if(k.indexOf("jsgs_deploy_v4_")===0){
+          var arr=JSON.parse(localStorage.getItem(k)||"[]");
+          var d={};
+          arr.forEach(function(x){if(x&&x.fill)d[x._id]=x.fill;});
+          fills[k.replace("jsgs_deploy_v4_","")]=d;
+        }
+      });
+    }catch(e){}
+    return {roster:roster,fillsByDate:fills};
+  }
+  function shareUpload(){
+    var data=collectLocalData();
+    setBusy(true,"正在同步到团队共享文件…");
+    fetch(API_BASE+"/api/share",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({data:data})})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(!j.ok)throw new Error(j.error||"同步失败");
+        toast("已同步花名册 "+roster.length+" 人、"+Object.keys(data.fillsByDate).length+" 天派工到团队共享文件");
+      })
+      .catch(function(e){toast("同步失败："+((e&&e.message)||e));})
+      .then(function(){setBusy(false);});
+  }
+  function shareDownload(){
+    setBusy(true,"正在从团队共享文件载入…");
+    fetch(API_BASE+"/api/share").then(function(r){return r.json();}).then(function(j){
+      if(!j.ok||!j.data)throw new Error("共享文件为空或读取失败");
+      var d=j.data;
+      if(Array.isArray(d.roster)&&d.roster.length){
+        if(!confirm("载入 "+d.roster.length+" 人的团队花名册，将覆盖本机花名册。继续？")){return;}
+        roster=d.roster.filter(function(w){return w&&w.name;});
+        rosterSel={};roster.forEach(function(w){rosterSel[w.name]=true;});
+        saveRoster();renderRoster();
+      }
+      var by=d.fillsByDate||{};
+      Object.keys(by).forEach(function(date){
+        var key="jsgs_deploy_v4_"+date;
+        var fills=by[date]||{};
+        var arr=[];
+        Object.keys(fills).forEach(function(id){arr.push({_id:id,fill:fills[id]});});
+        try{localStorage.setItem(key,JSON.stringify(arr));}catch(e){}
+      });
+      initRecords();renderAll();
+      toast("已从团队共享载入"+(Array.isArray(d.roster)?d.roster.length:0)+" 人花名册、"+Object.keys(by).length+" 天派工");
+    }).catch(function(e){toast("载入失败："+((e&&e.message)||e));})
+      .then(function(){setBusy(false);});
+  }
+
+  /* ===== 平台登录：账号密码 -> 服务端 SM2 加密换 token（密码不落盘） ===== */
+  var session={loggedIn:false,account:"",apiBase:""};
+  function openLogin(){var m=$("#loginModal");if(!m)return;
+    $("#loginErr").textContent="";m.classList.add("open");$("#loginOverlay").classList.add("open");
+    setTimeout(function(){var u=$("#loginUser");if(u)u.focus();},80);}
+  function closeLogin(){var m=$("#loginModal");if(m)m.classList.remove("open");
+    var o=$("#loginOverlay");if(o)o.classList.remove("open");}
+  function renderSession(){
+    var idle=$("#loginIdle"),ok=$("#loginOk"),lb=$("#btnLogin"),lo=$("#btnLogout"),acc=$("#loginAccount");
+    if(idle)idle.style.display=session.loggedIn?"none":"";
+    if(ok)ok.style.display=session.loggedIn?"":"none";
+    if(lb)lb.style.display=session.loggedIn?"none":"";
+    if(lo)lo.style.display=session.loggedIn?"":"none";
+    if(acc)acc.textContent=session.account||"";
+  }
+  function refreshSession(){
+    return fetch(API_BASE+"/api/session").then(function(r){return r.json();}).then(function(j){
+      if(j&&j.ok){session.loggedIn=!!j.loggedIn;session.account=j.account||"";session.apiBase=j.apiBase||"";}
+      renderSession();return j;
+    }).catch(function(){});
+  }
+  function submitLogin(){
+    var u=$("#loginUser").value.trim(),p=$("#loginPwd").value;
+    var err=$("#loginErr");
+    if(!u||!p){err.textContent="请填写账号和密码";return;}
+    err.textContent="";setBusy(true,"正在登录平台…");
+    var btn=$("#btnLoginSubmit");if(btn)btn.disabled=true;
+    fetch(API_BASE+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({account:u,password:p})})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(o){
+        if(!o.ok||!o.j.ok){err.textContent=(o.j&&o.j.error)||"登录失败";return;}
+        session.loggedIn=true;session.account=u;renderSession();
+        $("#loginPwd").value="";closeLogin();
+        toast("已登录："+u+"（调取数据时使用此账号）");
+      })
+      .catch(function(e){err.textContent="无法连接本地服务："+((e&&e.message)||e);})
+      .then(function(){setBusy(false);if(btn)btn.disabled=false;});
+  }
+  function doLogout(){
+    setBusy(true,"正在退出…");
+    fetch(API_BASE+"/api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
+      .then(function(){session.loggedIn=false;session.account="";renderSession();toast("已退出登录");})
+      .catch(function(){})
+      .then(function(){setBusy(false);});
+  }
+  function bindLogin(){
+    var bl=$("#btnLogin"),bc=$("#btnLoginClose"),bca=$("#btnLoginCancel"),bs=$("#btnLoginSubmit"),bo=$("#btnLogout");
+    if(bl)bl.onclick=openLogin;
+    if(bc)bc.onclick=closeLogin;
+    if(bca)bca.onclick=closeLogin;
+    if($("#loginOverlay"))$("#loginOverlay").onclick=closeLogin;
+    if(bs)bs.onclick=submitLogin;
+    if(bo)bo.onclick=doLogout;
+    if($("#loginPwd"))$("#loginPwd").onkeydown=function(e){if(e.key==="Enter")submitLogin();};
+    renderSession();
+  }
+
+  function workerRow(w){
+    w=w||{name:"",trade:"",cert:""};
+    var d=document.createElement("div");d.className="worker-row";
+    d.innerHTML='<input type="text" class="w-name" placeholder="姓名" value="'+esc(w.name)+'">'+
+      '<input type="text" class="w-trade" placeholder="工种" value="'+esc(w.trade)+'">'+
+      '<input type="text" class="w-cert" placeholder="证号" value="'+esc(w.cert)+'">'+
+      '<button type="button" class="icon-btn" title="删除">×</button>';
+    d.querySelector(".icon-btn").onclick=function(){d.remove();};
+    return d;
+  }
+  function openDrawer(id){
+    var t=state.records.find(function(x){return x._id===id;});if(!t)return;
+    state.editingId=id;
+    $("#drawerSub").textContent=t["单位名称"]+" · "+t["车间"]+" · "+t["作业名称"];
+    var f=t.fill||{};
+    var dflt=META.date;
+    var rv=reviewOf(t);
+    var judgeHtml;
+    if(t._inOther){
+      judgeHtml=rv==="confirm"
+        ?'<b style="color:#2e7d5b">人工改判：计入安装公司作业（原判定：'+esc(t._major||"")+'，'+esc(t._otherUnit||"")+'实施）</b>'
+        :(rv==="exclude"
+          ?'<b style="color:#6b7280">人工确认：由'+esc(t._otherUnit||"其他单位")+'实施（'+esc(t._major||"")+'）· 列在炼油区其他分公司作业</b>'
+          :'<b style="color:#0d6b78">其他专业单位实施：'+esc(t._otherUnit||"")+'（'+esc(t._major||"")+'）· 列在炼油区其他分公司作业，不计入安装公司作业</b>');
+    }else if(!t._inRed){
+      judgeHtml=t._inInstall
+        ?'<b style="color:#2e7d5b">安装专业（自动判定，计入安装公司作业）</b>'
+        :'<b style="color:#6b7280">不属于四运行部安装公司口径</b>';
+    }else{
+      judgeHtml=rv==="confirm"?'<b style="color:#2e7d5b">人工已确认：安装公司作业（已移入安装公司作业）</b>'
+        :(rv==="exclude"?'<b style="color:#6b7280">人工已确认：不是安装公司作业（列在炼油区其他分公司作业）</b>'
+          :'<b style="color:#c0392b">待确认·不确定（列在炼油区其他分公司作业，仅涂红，可改判计入安装公司作业）</b>');
+    }
+    var html=''+
+      '<div class="section-title">作业信息（来自平台综合查询 / 导出）</div>'+
+      '<div class="tip" style="margin-bottom:12px">施工单位：'+esc(t["施工单位名称"])+' ｜ 计划：'+esc(t["作业时间"])+' ｜ 平台负责人：'+esc(t["负责人"])+'<br>'+
+      '是否电子票：<b>'+(t._isElectronic===true?'是（电子票）':(t._isElectronic===false?'否（非电子票）':'未标注'))+'</b> ｜ 预约编号：'+esc(t._appointNum||"—")+' ｜ 票状态 ticketStatus：'+esc(t._ticketStatus||"—")+' ｜ 数据来源：'+(t._inExport===false?'<b style="color:#c0392b">仅综合查询（导出口径未含）</b>':'综合查询 + 导出文件')+'<br>'+
+      '专业判定：'+judgeHtml+' ｜ 依据：'+esc(t._hitText)+'</div>'+
+      '<div class="section-title">现场负责人</div>'+
+      '<div class="field"><label>作业负责人 <span class="req">*</span></label><input type="text" id="f_owner" value="'+esc(f.owner||t["负责人"]||"")+'" placeholder="现场作业负责人"></div>'+
+      '<div class="section-title">作业人员</div><div id="workerList"></div>'+
+      '<button class="btn sm" id="btnAddWorker" style="margin-top:2px">+ 添加人员</button>'+
+      '<div class="tip">按实际到场人员填写，姓名必填；工种与证号可选。</div>'+
+      '<div class="section-title" style="margin-top:22px">实际作业时间</div>'+
+      '<div class="grid2">'+
+        '<div class="field"><label>开始 <span class="req">*</span></label><input type="datetime-local" id="f_start" value="'+esc(f.start||dflt+"T09:00")+'"></div>'+
+        '<div class="field"><label>结束 <span class="req">*</span></label><input type="datetime-local" id="f_end" value="'+esc(f.end||dflt+"T17:00")+'"></div>'+
+      '</div>'+
+      '<div class="section-title" style="margin-top:6px">作业监护</div>'+
+      '<div class="grid2">'+
+        '<div class="field"><label>监护人 <span class="req">*</span></label><input type="text" id="f_guardian" value="'+esc(f.guardian||"")+'" placeholder="姓名"></div>'+
+        '<div class="field"><label>监护电话</label><input type="text" id="f_phone" value="'+esc(f.phone||"")+'" placeholder="联系电话"></div>'+
+      '</div>'+
+      '<div class="field" style="margin-top:6px"><label>备注</label><textarea id="f_remark" placeholder="部署说明、注意事项等">'+esc(f.remark||"")+'</textarea></div>';
+    $("#drawerBody").innerHTML=html;
+    var wl=$("#workerList");
+    var workers=(f.workers&&f.workers.length)?f.workers:[{name:"",trade:"",cert:""}];
+    workers.forEach(function(w){wl.appendChild(workerRow(w));});
+    $("#btnAddWorker").onclick=function(){wl.appendChild(workerRow());};
+    $("#overlay").classList.add("open");$("#drawer").classList.add("open");
+  }
+  function closeDrawer(){
+    $("#overlay").classList.remove("open");$("#drawer").classList.remove("open");state.editingId=null;
+  }
+  function saveFill(){
+    var id=state.editingId;if(!id)return;
+    var t=state.records.find(function(x){return x._id===id;});
+    var owner=$("#f_owner").value.trim(),guardian=$("#f_guardian").value.trim();
+    var start=$("#f_start").value,end=$("#f_end").value;
+    if(!owner||!guardian||!start||!end){toast("请填写负责人、监护人、起止时间");return;}
+    var workers=Array.from($("#workerList").children).map(function(d){
+      return {name:d.querySelector(".w-name").value.trim(),trade:d.querySelector(".w-trade").value.trim(),cert:d.querySelector(".w-cert").value.trim()};
+    }).filter(function(w){return w.name;});
+    if(!workers.length){toast("请至少填写一名作业人员");return;}
+    t.fill={owner:owner,guardian:guardian,phone:$("#f_phone").value.trim(),
+      start:start.replace("T"," "),end:end.replace("T"," "),workers:workers,
+      remark:$("#f_remark").value.trim(),filledAt:new Date().toISOString()};
+    persist();renderAll();closeDrawer();toast("已保存部署："+t["作业名称"].slice(0,14));
+  }
+
+  /* 人工确认记忆：每次确认 / 改判 / 撤回写入服务端记忆库并自动总结同类作业规则 */
+  function postReviewMemory(id,decision,t){
+    if(!t)return;
+    try{
+      fetch(API_BASE+"/api/review",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({date:META.date,id:id,decision:decision,
+          jobName:String(t["作业名称"]||""),jobContent:String(t["作业主要内容"]||""),
+          dept:String(t["单位名称"]||""),unit:String(t._otherUnit||""),at:nowStr()})})
+      .then(function(r){return r.json();}).then(function(j){
+        if(j&&j.ok&&j.memory){
+          META.memory_rules=j.memory.rules;META.memory_cases=j.memory.cases;
+          var a=$("#memRules");if(a)a.textContent=j.memory.rules;
+          var b=$("#memCases");if(b)b.textContent=j.memory.cases;
+          var c=$("#revMemRules");if(c)c.textContent=j.memory.rules;
+          var o=$("#memOwnerSplit");if(o)o.textContent=memOwnerText(j.memory);
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function refreshMemory(){
+    try{
+      fetch(API_BASE+"/api/memory").then(function(r){return r.json();}).then(function(j){
+        if(j&&j.ok&&j.memory){
+          META.memory_rules=j.memory.rules;META.memory_cases=j.memory.cases;
+          var o=$("#memOwnerSplit");if(o)o.textContent=memOwnerText(j.memory);
+          renderKpis();
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* 改判计入安装公司作业（待确认涂红行 / 其他分公司实施行），存入 localStorage + 人工确认记忆库，可撤回 */
+  function handleReview(id,action){
+    var t=state.records.find(function(x){return x._id===id;});
+    if(!t||!(t._inRed||t._inOther)){toast("仅炼油区其他分公司作业可操作");return;}
+    var prev=reviewOf(t);
+    if(action==="undo"){
+      if(!prev){toast("该条当前为待确认状态，无需撤回");return;}
+      delete review[id];
+      reviewHistory.push({id:id,prev:prev});
+      persistReview();renderAll();
+      postReviewMemory(id,"undo",t);
+      toast("已撤回，恢复为自动判定："+String(t["作业名称"]||"").slice(0,16));
+      return;
+    }
+    if(action!=="confirm"&&action!=="exclude")return;
+    if(prev===action)return;
+    review[id]=action;
+    reviewHistory.push({id:id,prev:prev});
+    persistReview();renderAll();
+    postReviewMemory(id,action,t);
+    var msg;
+    if(t._inOther){
+      msg=(action==="confirm")?"已改判计入安装公司作业：":"已确认由"+(t._otherUnit||"其他单位")+"实施，留在炼油区其他分公司作业：";
+    }else{
+      msg=(action==="confirm")?"已改判计入安装公司作业，移入安装公司作业：":"已确认不计入安装公司作业，留在炼油区其他分公司作业：";
+    }
+    toast(msg+String(t["作业名称"]||"").slice(0,16));
+  }
+  function undoLastReview(){
+    if(!reviewHistory.length){toast("没有可撤回的操作");return;}
+    var h=reviewHistory.pop();
+    var t=state.records.find(function(x){return x._id===h.id;});
+    if(h.prev) review[h.id]=h.prev; else delete review[h.id];
+    persistReview();renderAll();
+    if(t) postReviewMemory(h.id,h.prev||"undo",t);
+    toast("已撤回上一步"+(t?("："+String(t["作业名称"]||"").slice(0,16)):""));
+  }
+
+  /* 导出人工确认 JSON：供 build.py 读取并同步进 Excel（安装公司作业 sheet） */
+  function exportReview(){
+    var dec={};
+    Object.keys(review).forEach(function(id){
+      if(review[id]==="confirm"||review[id]==="exclude") dec[id]=review[id];
+    });
+    var cases=[];
+    Object.keys(dec).forEach(function(id){
+      var t=state.records.find(function(x){return x._id===id;});
+      if(t) cases.push({id:id,decision:dec[id],jobName:String(t["作业名称"]||""),
+        jobContent:String(t["作业主要内容"]||""),dept:String(t["单位名称"]||""),
+        unit:String(t._otherUnit||""),at:nowStr()});
+    });
+    var obj={date:META.date, exportedAt:nowStr(), decisions:dec, cases:cases};
+    var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="人工确认_"+META.date.replace(/-/g,"")+".json";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    toast("已导出人工确认 "+Object.keys(dec).length+" 条（"+a.download+"）");
+  }
+
+  /* CSV 导出：严格按模板 14 列，文件名按模板命名规则 */
+  function exportCsv(mod){
+    var cols=tplCols(),rows;
+    if(mod==="install") rows=moduleRows("install");
+    else if(mod==="other") rows=moduleRows("other");
+    else if(mod==="output") rows=visibleAll();
+    else rows=moduleRows("construction");
+    if(!rows.length){toast("没有可导出的记录");return;}
+    var q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';};
+    var lines=[cols.map(q).join(",")];
+    rows.forEach(function(t,i){
+      var ov=tplOverrides(t);   // 所有模块都带填报的人数/名单/监护
+      ov.idx=i+1;
+      if(mod==="install") ov.company="安装公司";
+      else if(mod==="other") ov.company="其他分公司";
+      lines.push(cols.map(function(c){
+        var v=tplValue(t,c,ov);
+        if(c==="作业时间"&&ov.time) v=ov.time;
+        return q(v);
+      }).join(","));
+    });
+    var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    var nameMap={construction:"建设公司作业点汇总（日间）",install:"安装公司作业",other:"炼油区其他分公司作业",output:"建设公司作业点汇总（日间）"};
+    a.download=nameMap[mod]+"_"+tag()+".csv";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    toast("已导出 "+rows.length+" 条（按模板 "+cols.length+" 列）");
+  }
+
+  function setTab(name){
+    state.tab=name;
+    document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("active",t.dataset.tab===name);});
+    document.querySelectorAll(".tab-pane").forEach(function(p){p.classList.toggle("active",p.id==="pane-"+name);});
+  }
+  function gotoKpi(kind){
+    if(kind==="filled"){setTab("filled");return;}
+    if(kind==="elec"){setTab("construction");var el=$("#filterElec");if(el)el.focus();return;}
+    if(kind==="other"){setTab("other");return;}
+    setTab(kind==="install"?"install":"construction");
+  }
+
+  /* ===== 日期选择：加载 / 从平台真实调取所选日期的全部作业 ===== */
+  var _busyTimer=null;
+  function setBusy(on,text){
+    var m=$("#busyMask");if(!m)return;
+    if(on){
+      $("#busyText").textContent=text||"正在处理…";
+      m.classList.add("show");
+      if(_busyTimer)clearTimeout(_busyTimer);
+      /* 兜底：任何一次调取超过 90 秒仍未结束，强制停止转圈并提示，绝不永久卡住页面 */
+      _busyTimer=setTimeout(function(){
+        m.classList.remove("show");_busyTimer=null;
+        setDateMsg("调取超时：请确认本地服务与内网登录态有效后重试","err");
+      },90000);
+    }else{
+      if(_busyTimer){clearTimeout(_busyTimer);_busyTimer=null;}
+      m.classList.remove("show");
+    }
+  }
+  function setDateMsg(text,cls){
+    var el=$("#dateMsg");if(!el)return;
+    el.textContent=text||"";el.className="date-msg"+(cls?" "+cls:"");
+  }
+  function apiJson(url,opts){
+    return fetch(url,opts).then(function(r){
+      return r.text().then(function(t){
+        var j=null;try{j=JSON.parse(t);}catch(e){}
+        if(!r.ok||!j||j.ok===false){
+          var err=new Error((j&&(j.error||j.message))||("HTTP "+r.status));
+          err.needLogin=!!(j&&j.need_login);throw err;
+        }
+        return j;
+      });
+    });
+  }
+  function applyData(data){
+    META=data.meta||META;
+    CONSTRUCTION=data.construction||[];
+    INSTALL=data.auto_install_rows||((data.install_rows||[]).filter(function(r){return r._category!=="suspect"&&r._category!=="other";}));
+    RED=data.auto_red_rows||(data.red_rows||[]).filter(function(r){return r._category==="suspect"||!r._category;});
+    OTHER=data.other_rows||(data.seed||[]).filter(function(r){return r._category==="other";});
+    installIds={};redIds={};otherIds={};
+    INSTALL.forEach(function(r){installIds[r._id]=1;});
+    RED.forEach(function(r){redIds[r._id]=1;});
+    OTHER.forEach(function(r){otherIds[r._id]=1;});
+    review={};reviewHistory=[];
+    state.selectedDept="全部";state.search="";state.status="all";state.elec="all";state.editingId=null;
+    var si=$("#searchInput");if(si)si.value="";
+    var fs=$("#filterStatus");if(fs)fs.value="all";
+    var fe=$("#filterElec");if(fe)fe.value="all";
+    var dp=$("#datePick");if(dp)dp.value=META.date;
+    var lab=dateLabel(META.date);
+    $("#dateBadge").textContent=lab+"作业 · 综合查询全量";
+    document.title="建设公司作业调阅与部署平台 · "+lab;
+    var ph=document.querySelector(".print-only.tpl-head");
+    if(ph)ph.textContent="建设公司施工作业点汇总表（日间）· "+lab;
+    initRecords();renderAll();
+  }
+  function switchDate(date,force){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")){setDateMsg("请选择有效的作业日期","err");return;}
+    if(!force&&date===META.date&&state.records.length){setDateMsg("","");return;}
+    var cached=false;
+    setBusy(true,"正在读取 "+date+" 的作业数据…");
+    setDateMsg("正在读取 "+date+" …","");
+    var p=force?Promise.resolve(null):fetch(API_BASE+"/api/data?date="+encodeURIComponent(date))
+      .then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    p.then(function(res){
+      if(res&&res.ok&&res.data&&res.data.meta){cached=true;return res.data;}
+      setBusy(true,"正在从平台综合查询调取 "+date+" 的全部作业（电子票 + 非电子票）并生成汇总…");
+      return apiJson(API_BASE+"/api/fetch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({date:date})})
+        .then(function(j){return j.data;});
+    }).then(function(data){
+      if(!data||!data.meta)throw new Error("返回数据为空");
+      applyData(data);
+      var m=data.meta;
+      setDateMsg((cached?"已加载 ":"已调取 ")+date+"：建设公司 "+m.construction_count+" 条 / 安装公司 "+m.install_count+" 条","ok");
+      toast((cached?"已切换至 ":"已调取并切换至 ")+date+"（建设公司作业 "+m.construction_count+" 条）");
+    }).catch(function(err){
+      var msg=(err&&err.message)?err.message:String(err);
+      if(/Failed to fetch|NetworkError|Load failed/i.test(msg)){
+        msg="无法连接本地服务，请在 work-platform 目录运行 python server.py 后重试";
+      }
+      var isToday=(date===todayStr());
+      if(isToday)msg="当天（"+date+"）数据尚未调取：启动本地服务后点「调取当日作业」";
+      setDateMsg(msg,"err");if(!isToday)toast("日期调取失败："+msg);
+      var dp=$("#datePick");if(dp)dp.value=(isToday?date:META.date);
+    }).then(function(){setBusy(false);});
+  }
+
+  /* ===== 直接导出 Excel（模板格式，服务端生成） ===== */
+  function parseFilename(cd,fallback){
+    if(!cd)return fallback;
+    var m=/filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd);
+    if(m){try{return decodeURIComponent(m[1].trim().replace(/^"|"$/g,""));}catch(e){}}
+    m=/filename\s*=\s*"?([^";]+)"?/i.exec(cd);
+    if(m){try{return decodeURIComponent(m[1]);}catch(e){return m[1];}}
+    return fallback;
+  }
+  function exportExcel(mod){
+    var dot=META.date.replace(/-/g,".");
+    var labelMap={construction:"建设公司作业",install:"安装公司作业",other:"炼油区其他分公司作业"};
+    var fallback=(mod==="install"?"安装公司作业点汇总（日间）":(mod==="other"?"炼油区其他分公司作业点汇总（日间）":"建设公司作业点汇总（日间）"))+dot+".xlsx";
+    setBusy(true,"正在生成 Excel（"+(labelMap[mod]||"建设公司作业")+"）…");
+    // 把本机填报的作业人员/人数/监护随导出一起提交，服务端写入模板对应列
+    var fills={};
+    state.records.forEach(function(t){if(t.fill)fills[t._id]=t.fill;});
+    fetch(API_BASE+"/api/export",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({date:META.date,module:mod,review:review,fills:fills})})
+      .then(function(res){
+        if(!res.ok){
+          return res.text().then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){}
+            throw new Error((j&&j.error)||("HTTP "+res.status));});
+        }
+        var fn=parseFilename(res.headers.get("Content-Disposition"),fallback);
+        return res.blob().then(function(b){return {blob:b,filename:fn};});
+      }).then(function(o){
+        var a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.filename;
+        document.body.appendChild(a);a.click();document.body.removeChild(a);
+        setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+        toast("已导出 Excel："+o.filename);
+      }).catch(function(err){
+        var msg=(err&&err.message)?err.message:String(err);
+        if(/Failed to fetch|NetworkError|Load failed/i.test(msg))msg="无法连接本地服务（请在 work-platform 目录运行 python server.py）";
+        toast("Excel 导出失败："+msg);
+      }).then(function(){setBusy(false);});
+  }
+
+  function bind(){
+    document.querySelectorAll(".tab").forEach(function(tab){
+      tab.onclick=function(){setTab(tab.dataset.tab);};
+    });
+    document.querySelectorAll(".kpi[data-goto]").forEach(function(card){
+      card.onclick=function(){gotoKpi(card.dataset.goto);};
+    });
+    $("#searchInput").oninput=function(e){state.search=e.target.value;renderTplTable("#conHead","#conBody",moduleRows("construction"),{red:"none"});};
+    $("#filterStatus").onchange=function(e){state.status=e.target.value;renderTplTable("#conHead","#conBody",moduleRows("construction"),{red:"none"});};
+    $("#filterElec").onchange=function(e){state.elec=e.target.value;renderAll();};
+    $("#btnCloseDrawer").onclick=closeDrawer;$("#btnCancel").onclick=closeDrawer;$("#overlay").onclick=closeDrawer;
+    $("#btnSave").onclick=saveFill;
+    $("#btnUndoReview").onclick=undoLastReview;
+    $("#btnExportCsv").onclick=function(){exportCsv("output");};
+    $("#btnExportInstall").onclick=function(){exportCsv("install");};
+    $("#btnExportOther").onclick=function(){exportCsv("other");};
+    $("#btnXlsxCon").onclick=function(){exportExcel("construction");};
+    $("#btnXlsxInstall").onclick=function(){exportExcel("install");};
+    $("#btnXlsxInstall2").onclick=function(){exportExcel("install");};
+    $("#btnXlsxOther").onclick=function(){exportExcel("other");};
+    var dp=$("#datePick");
+    if(dp){
+      dp.onchange=function(){switchDate(dp.value,true);};  // 选日期即调取平台当天全量作业
+      dp.onkeydown=function(e){if(e.key==="Enter"){switchDate(dp.value,true);}};
+    }
+    $("#btnFetchDate").onclick=function(){switchDate($("#datePick").value,true);};
+    $("#btnExportReview").onclick=exportReview;
+    $("#btnExportAll").onclick=function(){exportCsv(state.tab==="output"?"output":(state.tab==="install"?"install":(state.tab==="other"?"other":"construction")));};
+    $("#btnPrint").onclick=function(){window.print();};
+    $("#btnReset").onclick=function(){
+      if(!confirm("确定清空所有本地部署填报信息？此操作不可撤销。"))return;
+      state.records.forEach(function(t){t.fill=null;});persist();renderAll();toast("已清空本地填报");
+    };
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer();});
+  }
+
+  function renderMemoryOwner(){
+    var el=$("#memOwnerSplit");if(!el)return;
+    var s=META.memory_owner_stats||{our:META.memory_our_count||0,other:META.memory_other_count||0,by_unit:META.memory_by_unit||{}};
+    el.textContent=memOwnerText({owner_stats:s,operations:META.memory_operations||0});
+  }
+  /* 作业日期选项按本地日历自动更新为当天日期；跨零点或长期开着时每分钟检查一次 */
+  var lastAutoDate=todayStr();
+  /* 日期框按日历显示为当天；绝不自动调平台、绝不自动刷新页面。
+     调取平台数据只由用户主动操作触发：改日期 / 点「调取当日作业」。 */
+  function applyAutoDate(first){
+    var t=todayStr(),dp=$("#datePick");
+    if(dp&&document.activeElement!==dp)dp.value=t;   // 仅更新日期框显示
+    if(!first&&t!==lastAutoDate){
+      lastAutoDate=t;
+      setDateMsg("日期已按日历更新为 "+t+"；点「调取当日作业」从平台调取当天数据","");
+    }
+  }
+  initRecords();loadRoster();bind();bindDispatch();bindLogin();renderAll();refreshMemory();renderMemoryOwner();refreshSession();
+  (function initAutoDate(){
+    try{
+      var q=(location.search.match(/[?&]date=(\d{4}-\d{2}-\d{2})/)||[])[1];
+      if(q){
+        var dp=$("#datePick");if(dp)dp.value=q;
+        if(q!==META.date)switchDate(q,false);   // 仅 URL 显式带 date 时加载该日
+      }else{
+        applyAutoDate(true);
+      }
+      setInterval(function(){applyAutoDate(false);},60000);  // 仅更新日历日期显示，不调平台
+    }catch(e){}
+  })();
+})();
+</script>
+</body>
+</html>

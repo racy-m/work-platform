@@ -1,0 +1,36 @@
+# ===== 敏感凭证（绝不提交）=====
+.token
+.session.json
+servers.json
+*.token
+
+# ===== 运行产生的本地数据（体积大/因人而异）=====
+data_*.json
+查询全量_*.json
+平台导出_*.xlsx
+原始导出*.xlsx
+real_data_*.json
+four_depts_*.json
+建设公司作业点汇总（日间）*.xlsx
+安装公司作业点汇总（日间）*.xlsx
+炼油区其他分公司作业点汇总（日间）*.xlsx
+四运行部作业汇总_*.xlsx
+建设公司安装专业作业_*.xlsx
+共享数据.json
+
+# ===== 本地配置与日志 =====
+config.json
+server.out.log
+server.err.log
+server.log
+人工确认_*.json
+
+# ===== Python 缓存 =====
+__pycache__/
+*.pyc
+*.pyo
+
+# ===== 临时文件 =====
+_tmp_*
+_chr_tmp/
+exports/
