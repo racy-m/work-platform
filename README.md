@@ -59,13 +59,23 @@
 
 ## 五、多 WorkBuddy 迭代（改代码）
 
-本软件代码托管在 GitHub 私有仓库。**不同电脑、不同账号的 WorkBuddy 都能迭代**：
+本软件代码托管在 GitHub 私有仓库。**不同电脑、不同账号的 WorkBuddy 都能迭代**。
 
-1. 在你的 WorkBuddy 里让它克隆仓库、改代码、提交并推送。
-2. 其他电脑的 WorkBuddy 拉取最新代码即可拿到改动。
-3. 谁改了什么都有 Git 记录，可追溯、可回滚。
+仓库地址：`https://github.com/racy-m/work-platform`（私有仓库，默认分支 `main`）
 
-> 仓库地址与协作约定见 `.git` 配置 / 项目说明（首次初始化后补充）。
+**在新电脑上拿到代码（首次）**：
+- 让该电脑的 WorkBuddy 克隆：`git clone https://github.com/racy-m/work-platform.git`
+- 或直接在 WorkBuddy 里说"克隆 https://github.com/racy-m/work-platform.git 这个仓库"
+- 私有仓库首次克隆需 GitHub 登录凭证（浏览器登录或 Personal Access Token）
+
+**日常迭代流程**：
+1. 改代码前先拉取最新：`git pull origin main`
+2. 改完提交：`git add -A` 然后 `git commit -m "改动说明"`
+3. 推送：`git push origin main`（也可双击 `推送到GitHub.bat`）
+4. 其他电脑的 WorkBuddy 拉取最新代码即可拿到改动。
+5. 谁改了什么都有 Git 记录，可追溯、可回滚。
+
+> 推送需要 GitHub Personal Access Token（有 repo 权限），在 GitHub 网页 Settings → Developer settings → Personal access tokens 生成。第一次推送时用户名填 GitHub 账号，密码填该 Token。
 
 ---
 
